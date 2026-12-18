@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>每日选股复盘 · STOCK REVIEW LEDGER</title>
+<style>
+:root{
+  --bg:#12161c;
+  --bg-raised:#1a1f27;
+  --bg-sunk:#0e1218;
+  --line:rgba(232,224,208,.14);
+  --line-strong:rgba(232,224,208,.26);
+  --ink:#ece6da;
+  --ink-2:#a8a89e;
+  --ink-3:#6f726e;
+  --brass:#c9a227;
+  --brass-dim:rgba(201,162,39,.16);
+  --brass-soft:rgba(201,162,39,.07);
+  --up:#e05252;
+  --down:#35a17b;
+  --flat:#8a8d86;
+  --serif:Georgia,"Times New Roman","Songti SC","STSong","Noto Serif SC",serif;
+  --serif-cn:"Songti SC","STSong","Noto Serif SC",Georgia,serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --mono:"SF Mono","JetBrains Mono","Menlo","Consolas",monospace;
+  --ease:cubic-bezier(.165,.84,.44,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow-x:hidden}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:13px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  font-variant-numeric:tabular-nums;
+}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.up{color:var(--up)}
+.down{color:var(--down)}
+.flat,.dim{color:var(--ink-3)}
+.muted{color:var(--ink-2)}
+.serif{font-family:var(--serif)}
+
+/* ---------- Masthead 报头 ---------- */
+.masthead{border-top:3px solid var(--brass);border-bottom:1px solid var(--line-strong);background:var(--bg-raised)}
+.masthead-inner{max-width:1360px;margin:0 auto;padding:20px 30px 18px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:15px}
+.seal{
+  width:42px;height:42px;flex:none;
+  border:1px solid var(--brass);color:var(--brass);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--serif-cn);font-size:24px;line-height:1;
+  background:var(--brass-soft);
+}
+.brand-cn{font-family:var(--serif-cn);font-size:23px;letter-spacing:2px;line-height:1.15}
+.brand-en{font-family:var(--mono);font-size:10px;letter-spacing:2.6px;color:var(--ink-3);margin-top:4px}
+.masthead-meta{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:11px;color:var(--ink-2);flex-wrap:wrap}
+.masthead-meta .brass{color:var(--brass)}
+.masthead-meta .sl{color:var(--ink-3)}
+
+/* ---------- Tabs ---------- */
+.tabbar{position:sticky;top:0;z-index:50;display:flex;gap:0;overflow-x:auto;padding:0 30px;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none}
+.tabbar::-webkit-scrollbar{display:none}
+.tab{position:relative;white-space:nowrap;cursor:pointer;padding:14px 22px 13px 0;margin-right:24px;font-size:13.5px;color:var(--ink-2);border-bottom:2px solid transparent;transition:color .2s var(--ease);user-select:none;font-family:var(--serif-cn);letter-spacing:.5px}
+.tab:last-child{margin-right:0}
+.tab:hover{color:var(--ink)}
+.tab.active{color:var(--ink);border-bottom-color:var(--brass)}
+.tab .tnum{font-family:var(--mono);font-size:10px;color:var(--ink-3);margin-right:9px;letter-spacing:0}
+.tab.active .tnum{color:var(--brass)}
+.tab .dot{display:inline-block;width:5px;height:5px;background:var(--brass);margin-left:7px;vertical-align:2px}
+
+/* ---------- Layout ---------- */
+main{max-width:1360px;margin:0 auto;padding:30px 30px 64px}
+.view{display:none}
+.view.active{display:block}
+.view>*{animation:rise .55s var(--ease) both}
+.view>*:nth-child(1){animation-delay:0ms}
+.view>*:nth-child(2){animation-delay:40ms}
+.view>*:nth-child(3){animation-delay:80ms}
+.view>*:nth-child(4){animation-delay:120ms}
+.view>*:nth-child(5){animation-delay:160ms}
+.view>*:nth-child(n+6){animation-delay:200ms}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.two-col{display:grid;grid-template-columns:1.05fr .95fr;gap:34px}
+.grid-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 34px}
+
+/* section heading */
+.sec-head{display:flex;align-items:baseline;gap:14px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:22px}
+.sec-num{font-family:var(--mono);font-size:11px;color:var(--brass);letter-spacing:1px}
+.sec-title{font-family:var(--serif-cn);font-size:19px;letter-spacing:1px}
+.sec-sub{font-size:11px;color:var(--ink-3);margin-left:auto}
+
+/* panel (no rounded cards, thin line) */
+.panel{border:1px solid var(--line);padding:22px 24px;background:var(--bg-raised);position:relative;transition:background .2s var(--ease)}
+.panel:hover{background:#1d232c}
+.panel::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--brass);opacity:0;transition:opacity .2s var(--ease)}
+.panel:hover::before{opacity:1}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.panel-title{font-family:var(--serif-cn);font-size:15px;letter-spacing:.5px}
+.panel-title .bar{display:inline-block;width:14px;height:1px;background:var(--brass);vertical-align:middle;margin-right:10px}
+.panel-sub{font-size:11px;color:var(--ink-3)}
+.note{font-size:12px;color:var(--ink-2);border-left:2px solid var(--brass);background:var(--brass-soft);padding:11px 14px;line-height:1.7;margin-bottom:26px}
+.note b{color:var(--ink)}
+
+/* ---------- controls ---------- */
+label.field{display:block;font-size:11px;color:var(--ink-2);letter-spacing:.6px;margin-bottom:8px}
+textarea,input[type=text],input[type=number],input[type=date],select{
+  width:100%;background:var(--bg-sunk);color:var(--ink);
+  border:1px solid var(--line);border-radius:0;
+  padding:10px 12px;font-size:13px;font-family:var(--sans);outline:none;
+  transition:border-color .2s var(--ease),box-shadow .2s var(--ease);
+}
+textarea:focus,input:focus,select:focus{border-color:var(--brass);box-shadow:0 0 0 2px var(--brass-dim)}
+textarea{resize:vertical;line-height:1.7}
+textarea.code-input{min-height:150px;font-family:var(--mono);font-size:13px;letter-spacing:1px;line-height:1.9}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink-3) 50%),linear-gradient(135deg,var(--ink-3) 50%,transparent 50%);background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:32px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line-strong);background:transparent;color:var(--ink);border-radius:0;padding:9px 18px;font-size:12px;cursor:pointer;font-family:var(--sans);letter-spacing:.5px;transition:.2s var(--ease);white-space:nowrap}
+.btn:hover{border-color:var(--brass);color:var(--brass)}
+.btn.primary{border-color:var(--brass);background:var(--brass);color:#1a1403;font-weight:700}
+.btn.primary:hover{background:#dcb42e}
+.btn-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+
+/* chips / radios */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:6px 12px;cursor:pointer;font-size:11.5px;border:1px solid var(--line);background:var(--bg-sunk);color:var(--ink-2);user-select:none;transition:.2s var(--ease)}
+.chip:hover{border-color:var(--brass);color:var(--ink)}
+.chip.on{background:var(--brass-dim);border-color:var(--brass);color:#e5cf87}
+.radios{display:flex;gap:8px;flex-wrap:wrap}
+.radio{padding:7px 15px;cursor:pointer;font-size:11.5px;border:1px solid var(--line);background:var(--bg-sunk);color:var(--ink-2);user-select:none;transition:.2s var(--ease)}
+.radio:hover{border-color:var(--brass)}
+.radio.on{background:var(--brass-dim);border-color:var(--brass);color:#e5cf87}
+
+/* ---------- Ledger strip 大号数字 ---------- */
+.ledger-strip{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);background:var(--bg-raised);margin-bottom:30px}
+.ls-item{padding:22px 24px;border-left:1px solid var(--line)}
+.ls-item:first-child{border-left:none}
+.ls-k{font-size:11px;color:var(--ink-3);letter-spacing:.8px;margin-bottom:10px}
+.ls-v{font-family:var(--serif);font-size:40px;line-height:1;letter-spacing:-1px}
+.ls-v span{font-family:var(--serif-cn);font-size:15px;letter-spacing:0;margin-left:3px;color:var(--ink-2)}
+.ls-item.up .ls-v{color:var(--up)} .ls-item.down .ls-v{color:var(--down)}
+.ls-foot{font-size:10.5px;color:var(--ink-3);margin-top:10px}
+
+/* ---------- table ---------- */
+.table-wrap{overflow-x:auto;border:1px solid var(--line)}
+.table-wrap::-webkit-scrollbar{height:6px}
+.table-wrap::-webkit-scrollbar-thumb{background:var(--line-strong)}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:820px}
+thead th{background:var(--bg-sunk);color:var(--ink-2);font-weight:500;font-size:10.5px;letter-spacing:.6px;text-align:right;padding:11px 12px;white-space:nowrap;border-bottom:1px solid var(--brass)}
+thead th:first-child,thead th:nth-child(2){text-align:left}
+tbody td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+tbody td:first-child,tbody td:nth-child(2){text-align:left}
+tbody tr:last-child td{border-bottom:none}
+tbody tr{transition:background .2s var(--ease)}
+tbody tr:hover{background:var(--brass-soft)}
+tbody tr.sel{background:var(--brass-dim)}
+tbody tr.sel td:first-child{box-shadow:inset 2px 0 0 var(--brass)}
+.cell-input{width:78px;background:transparent;border:1px solid transparent;border-radius:0;padding:4px 6px;text-align:right;font-family:var(--mono);font-size:12px;color:var(--ink)}
+.cell-input:hover{border-color:var(--line)}
+.cell-input:focus{background:var(--bg-sunk);border-color:var(--brass);outline:none}
+.cell-input.sell{width:72px}
+.ro{color:var(--ink-3)}
+.tag-mini{display:inline-block;padding:1px 6px;margin:1px 2px 1px 0;font-size:9.5px;border:1px solid var(--line);color:var(--ink-2);background:var(--bg-sunk)}
+.tfoot-note{font-size:11px;color:var(--ink-3);margin-top:11px;line-height:1.7}
+
+/* ---------- verdict 30秒结论 ---------- */
+.verdict{border-top:1px solid var(--brass);border-bottom:1px solid var(--line-strong);padding:26px 0 24px;margin-bottom:34px}
+.verdict-label{font-family:var(--mono);font-size:10.5px;letter-spacing:1.6px;color:var(--brass);margin-bottom:24px}
+.verdict-grid{display:grid;grid-template-columns:repeat(3,1fr)}
+.metric{padding:0 30px;border-left:1px solid var(--line)}
+.metric:first-child{padding-left:0;border-left:none}
+.metric-k{font-size:11.5px;color:var(--ink-2);margin-bottom:14px}
+.metric-v{font-family:var(--serif);font-size:46px;line-height:1;letter-spacing:-1.5px}
+.metric-v i{font-family:var(--serif-cn);font-size:22px;font-style:normal;color:var(--ink-3);margin:0 8px}
+.metric-v small{font-family:var(--serif-cn);font-size:16px;letter-spacing:0;margin-left:3px;color:var(--ink-2)}
+.metric-s{font-size:11px;color:var(--ink-3);margin-top:14px}
+.verdict-note{margin-top:26px;border-left:2px solid var(--brass);padding:2px 0 2px 16px;font-family:var(--serif-cn);font-size:15px;color:var(--ink);line-height:1.7}
+.verdict-note b{color:var(--brass);font-weight:600}
+
+/* ---------- subtabs text+underline ---------- */
+.subtabs{display:flex;gap:0;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:18px;scrollbar-width:none}
+.subtabs::-webkit-scrollbar{display:none}
+.subtab{white-space:nowrap;cursor:pointer;padding:9px 20px 9px 0;margin-right:22px;font-size:12px;color:var(--ink-3);border-bottom:2px solid transparent;transition:.2s var(--ease)}
+.subtab:hover{color:var(--ink)}
+.subtab.on{color:var(--ink);border-bottom-color:var(--brass)}
+.subtab .sn{font-family:var(--mono);font-size:10px;color:var(--brass);margin-right:7px}
+.subview{display:none}
+.subview.on{display:block}
+.note-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.note-box label{display:block;font-family:var(--serif-cn);font-size:14px;margin-bottom:10px}
+.note-box.n1 label{color:var(--down)}
+.note-box.n2 label{color:var(--up)}
+.note-box.n3 label{color:var(--brass)}
+.note-box textarea{min-height:140px}
+
+/* ---------- badges ---------- */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;font-size:10px;white-space:nowrap;border:1px solid var(--line);color:var(--ink-2);background:var(--bg-sunk);letter-spacing:.3px}
+.badge .d{width:5px;height:5px;background:currentColor}
+.badge.gold{color:#e5cf87;border-color:rgba(201,162,39,.45);background:var(--brass-dim)}
+.badge.green{color:#5fd39a;border-color:rgba(53,161,123,.4)}
+.badge.red{color:#f28484;border-color:rgba(224,82,82,.4)}
+.badge.gray{color:var(--ink-3)}
+
+/* backfill cells with corner mark */
+.bf-cell{position:relative}
+.bf-cell.pending::after{content:"";position:absolute;top:0;right:0;border-style:solid;border-width:0 7px 7px 0;border-color:transparent var(--brass) transparent transparent}
+.bf-summary{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);margin-bottom:22px}
+.bf-sum{padding:18px 22px;border-left:1px solid var(--line)}
+.bf-sum:first-child{border-left:none}
+.bf-sum .n{font-family:var(--serif);font-size:32px;line-height:1}
+.bf-sum .l{font-size:11px;color:var(--ink-3);margin-top:8px}
+.legend{display:flex;gap:20px;flex-wrap:wrap;font-size:11px;color:var(--ink-2);margin-top:16px}
+
+/* ---------- filters ---------- */
+.filters{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;align-items:end}
+
+/* ---------- calendar heatmap ---------- */
+.cal-layout{display:grid;grid-template-columns:1.4fr .85fr;gap:34px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-dow{font-family:var(--mono);font-size:10px;color:var(--ink-3);text-align:center;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.cal-cell{aspect-ratio:1;border:1px solid var(--line);padding:6px;display:flex;flex-direction:column;justify-content:space-between;cursor:default;transition:.2s var(--ease);font-family:var(--mono);position:relative}
+.cal-cell.empty{border-color:transparent;background:transparent;cursor:default}
+.cal-cell.has{cursor:pointer}
+.cal-cell.has:hover{outline:1px solid var(--brass);outline-offset:1px}
+.cal-cell.sel{outline:1px solid var(--brass);outline-offset:1px}
+.cal-cell.sel::after{content:"";position:absolute;left:0;bottom:0;width:100%;height:2px;background:var(--brass)}
+.cal-day{font-size:11px;opacity:.85}
+.cal-val{font-size:12px;font-weight:600}
+.cal-cell .cal-mark{position:absolute;top:4px;right:5px;font-size:8px;opacity:.6;font-family:var(--sans)}
+.cal-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:18px;font-size:10.5px;color:var(--ink-2);align-items:center}
+.cal-legend .sw{width:14px;height:14px;display:inline-block;vertical-align:-3px;margin-right:6px;border:1px solid var(--line)}
+.cal-detail{border:1px solid var(--line);background:var(--bg-raised);padding:22px 24px;position:relative}
+.cal-detail::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--brass)}
+.cd-date{font-family:var(--serif);font-size:22px;margin-bottom:4px}
+.cd-tag{font-size:10px;color:var(--brass);font-family:var(--mono);letter-spacing:1px;margin-bottom:20px}
+.cd-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px;margin-bottom:20px}
+.cd-k{font-size:10.5px;color:var(--ink-3);margin-bottom:6px}
+.cd-v{font-family:var(--serif);font-size:24px;line-height:1}
+.cd-line{border-top:1px solid var(--line);padding-top:16px;font-size:12px;color:var(--ink-2);line-height:1.8}
+.cd-line b{color:var(--ink)}
+
+/* ---------- T+N matrix ---------- */
+.matrix-wrap{overflow-x:auto}
+table.matrix{min-width:640px;table-layout:fixed}
+table.matrix th,table.matrix td{text-align:center}
+table.matrix th:first-child,table.matrix td:first-child{text-align:left;width:34%}
+table.matrix thead th{border-bottom:1px solid var(--brass);font-size:10px;line-height:1.5}
+table.matrix thead th span{display:block;font-family:var(--mono);font-size:9px;color:var(--ink-3);margin-top:3px;letter-spacing:0}
+table.matrix td:first-child{border-right:1px solid var(--line)}
+.mx-code{font-family:var(--mono);font-size:11px;color:var(--ink)}
+.mx-name{font-size:10px;color:var(--ink-3);margin-left:8px}
+.mx-cell{display:inline-flex;flex-direction:column;align-items:center;gap:4px}
+.mx-date{font-family:var(--mono);font-size:9px;color:var(--ink-3)}
+.mx-dash{font-family:var(--mono);color:var(--ink-3);font-size:13px}
+
+/* ---------- charts ---------- */
+.chart-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:4px}
+.chart-title{font-family:var(--serif-cn);font-size:15px;letter-spacing:.5px}
+.chart-title .cn{font-family:var(--mono);font-size:10px;color:var(--brass);margin-right:10px}
+.chart-n{font-family:var(--mono);font-size:10px;color:var(--ink-3);border:1px solid var(--line);padding:2px 7px;white-space:nowrap}
+.chart-n b{color:var(--brass);font-weight:400}
+.chart-body{border:1px solid var(--line);background:var(--bg-sunk);padding:8px 6px 4px;margin-top:12px}
+.chart-svg{width:100%;height:auto;display:block}
+.chart-q{font-size:11px;color:var(--ink-2);margin-top:12px;line-height:1.7}
+.chart-q b{color:var(--brass);font-weight:500}
+.chart-flag{font-family:var(--mono);font-size:9px;color:var(--ink-3);margin-left:8px}
+
+/* ---------- toast ---------- */
+#toast{position:fixed;left:50%;bottom:32px;z-index:100;transform:translate(-50%,16px);opacity:0;pointer-events:none;background:var(--bg-raised);border:1px solid var(--brass);color:var(--ink);padding:12px 20px;font-size:12px;transition:.25s var(--ease);display:flex;align-items:center;gap:10px;max-width:88vw}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast .ic{width:18px;height:18px;border:1px solid var(--brass);color:var(--brass);display:flex;align-items:center;justify-content:center;font-size:11px;flex:none}
+#toast.err{border-color:var(--up)}
+#toast.err .ic{color:var(--up);border-color:var(--up)}
+footer{max-width:1360px;margin:0 auto;padding:0 30px 40px;font-size:10.5px;color:var(--ink-3);line-height:1.8;border-top:1px solid var(--line);padding-top:18px}
+
+/* ---------- responsive ---------- */
+@media (max-width:1100px){
+  .grid-charts{grid-template-columns:1fr}
+  .note-grid{grid-template-columns:1fr}
+  .filters{grid-template-columns:repeat(3,1fr)}
+  .cal-layout{grid-template-columns:1fr}
+}
+@media (max-width:768px){
+  .masthead-inner{padding:16px 16px 14px}
+  .brand-cn{font-size:19px}
+  .brand-en{font-size:9px}
+  .tabbar{padding:0 16px}
+  .tab{padding:12px 0 11px;margin-right:18px;font-size:12px}
+  main{padding:22px 16px 44px}
+  .two-col{grid-template-columns:1fr;gap:26px}
+  .ledger-strip{grid-template-columns:1fr 1fr}
+  .ls-item:nth-child(3){border-left:none;border-top:1px solid var(--line)}
+  .ls-item:nth-child(4){border-top:1px solid var(--line)}
+  .ls-v{font-size:32px}
+  .verdict-grid{grid-template-columns:1fr}
+  .metric{padding:18px 0;border-left:none;border-top:1px solid var(--line)}
+  .metric:first-child{padding-top:0;border-top:none}
+  .metric-v{font-size:38px}
+  .bf-summary{grid-template-columns:1fr 1fr}
+  .bf-sum:nth-child(3){border-left:none;border-top:1px solid var(--line)}
+  .bf-sum:nth-child(4){border-top:1px solid var(--line)}
+  .filters{grid-template-columns:1fr 1fr}
+  .panel{padding:18px 16px}
+  table{min-width:680px;font-size:11.5px}
+  footer{padding:18px 16px 30px}
+}
+@media (max-width:420px){
+  .cal-grid{gap:3px}
+  .cal-cell{padding:4px}
+  .cal-val{font-size:10px}
+}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="brand">
+      <div class="seal">账</div>
+      <div>
+        <div class="brand-cn">每日选股复盘</div>
+        <div class="brand-en">STOCK REVIEW LEDGER</div>
+      </div>
+    </div>
+    <div class="masthead-meta">
+      <span class="brass">第 001 期</span>
+      <span class="sl">/</span>
+      <span>2026.12.17 · 周四</span>
+      <span class="sl">/</span>
+      <span>首日 · 10 条样本</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabbar" id="tabbar">
+  <div class="tab active" data-view="entry"><span class="tnum">01</span>录入</div>
+  <div class="tab" data-view="review"><span class="tnum">02</span>当日复盘</div>
+  <div class="tab" data-view="backfill"><span class="tnum">03</span>T+N 回填<span class="dot" id="tabDot"></span></div>
+  <div class="tab" data-view="history"><span class="tnum">04</span>历史查询</div>
+  <div class="tab" data-view="stats"><span class="tnum">05</span>统计看板</div>
+</nav>
+
+<main>
+
+<!-- ==================== 01 录入 ==================== -->
+<section class="view active" id="view-entry">
+  <div class="note">
+    演示说明：表格行情为<b>首日真实数据</b>（来自选股跟踪记录）；信号标签 / 板块 / 可信度 / 卖点为<b>按新规则演示填写</b>。
+    派生字段（当日涨跌、盘中→收盘漂移）由系统按统一口径计算，<b>只读</b>。代码按字符串处理，保留前导零（如 000823）。
+  </div>
+
+  <div class="ledger-strip">
+    <div class="ls-item"><div class="ls-k">入选样本</div><div class="ls-v">10<span>只</span></div><div class="ls-foot">10:06 时 8 涨 2 跌</div></div>
+    <div class="ls-item up"><div class="ls-k">收盘红盘</div><div class="ls-v">5<span>/ 5 跌</span></div><div class="ls-foot">收盘 5 涨 5 跌</div></div>
+    <div class="ls-item down"><div class="ls-k">平均漂移</div><div class="ls-v">−1.67<span>pct</span></div><div class="ls-foot">实算 −16.65 / 10</div></div>
+    <div class="ls-item down"><div class="ls-k">主力合计</div><div class="ls-v">−4.87<span>亿</span></div><div class="ls-foot">净流入 2 / 流出 8</div></div>
+  </div>
+
+  <div class="two-col" style="margin-bottom:30px">
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title"><span class="bar"></span>批量粘贴代码</div><span class="panel-sub">一行一个 / 逗号或空格分隔</span></div>
+      <textarea class="code-input" id="codeInput" spellcheck="false">603119
+603991
+603738
+002980
+603803
+002048
+002213
+603920
+000823
+603083</textarea>
+      <div class="btn-row">
+        <button class="btn primary" id="genBtn">生成表格</button>
+        <button class="btn" id="clearBtn">清空</button>
+        <span class="panel-sub" id="genInfo">已识别 10 个代码</span>
+      </div>
+    </div>
+
+    <div class="panel" id="editPanel">
+      <div class="panel-head"><div class="panel-title"><span class="bar"></span>编辑选中股票</div><span class="panel-sub" id="editingLabel">点击右表行切换</span></div>
+      <label class="field">信号标签 · 可多选 / 至少 1 项</label>
+      <div class="chips" id="signalChips"></div>
+      <div style="height:16px"></div>
+      <div class="two-col" style="gap:16px;grid-template-columns:1fr 1fr">
+        <div><label class="field">板块归属 · 必选</label><select id="sectorSel"><option value="">请选择…</option></select></div>
+        <div><label class="field">信号可信度 · 单选</label><div class="radios" id="credRadios"></div></div>
+      </div>
+      <div style="height:16px"></div>
+      <label class="field">计划卖点 · 必填 / 写不出不允许保存</label>
+      <input type="text" id="sellInput" placeholder="如 72.50" class="num">
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><div class="panel-title"><span class="bar"></span>当日选股明细</div><button class="btn primary" id="saveBtn">保存 10 条记录</button></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>代码</th><th>名称</th><th>入选价</th><th>收盘价</th><th>当日涨跌%</th><th>10:06涨幅</th><th>漂移pct</th><th>主力净流入(万)</th><th>信号标签</th><th>卖点</th></tr></thead>
+      <tbody id="entryBody"></tbody>
+    </table></div>
+    <div class="tfoot-note">漂移 = 收盘涨幅 − 10:06 时涨幅；修改入选价或收盘价后，当日涨跌与漂移自动重算（模拟派生字段）。</div>
+  </div>
+</section>
+
+<!-- ==================== 02 当日复盘 ==================== -->
+<section class="view" id="view-review">
+  <div class="verdict">
+    <div class="verdict-label">30 秒结论 · 2026-12-17</div>
+    <div class="verdict-grid">
+      <div class="metric"><div class="metric-k">收盘涨跌家数</div><div class="metric-v"><span class="up">5 涨</span><i>/</i><span class="down">5 跌</span></div><div class="metric-s">10:06 截图时为 8 涨 2 跌</div></div>
+      <div class="metric"><div class="metric-k">平均盘中 → 收盘漂移</div><div class="metric-v down">−1.67<small>pct</small></div><div class="metric-s">实算 −16.65 / 10，10 只涨幅全部缩水</div></div>
+      <div class="metric"><div class="metric-k">主力资金合计</div><div class="metric-v down">−4.87<small>亿</small></div><div class="metric-s">−48670 万，10 只中仅 2 只净流入</div></div>
+    </div>
+    <div class="verdict-note"><b>最大教训：</b>早盘看到的机会，持有到收盘全线回吐——早盘追高在本组样本中完全失效。</div>
+  </div>
+
+  <div class="panel" style="margin-bottom:30px">
+    <div class="panel-head"><div class="panel-title"><span class="bar"></span>四维度明细</div><span class="panel-sub">还原首日原始记录 · 点击切换维度</span></div>
+    <div class="subtabs" id="reviewSubtabs">
+      <div class="subtab on" data-sub="s1"><span class="sn">①</span>当日表现</div>
+      <div class="subtab" data-sub="s2"><span class="sn">②</span>T+N 表现</div>
+      <div class="subtab" data-sub="s3"><span class="sn">③</span>理由与信号</div>
+      <div class="subtab" data-sub="s4"><span class="sn">④</span>资金与买卖点</div>
+    </div>
+    <div class="subview on" id="s1">
+      <div class="table-wrap"><table><thead><tr><th>代码</th><th>名称</th><th>入选价(10:06)</th><th>收盘价</th><th>当日涨跌%</th><th>漂移pct</th><th>量比</th><th>换手%</th></tr></thead><tbody id="revBody1"></tbody></table></div>
+      <div class="tfoot-note">漂移 = 收盘涨幅 − 10:06 时涨幅，均为负值，说明盘中普遍回落。</div>
+    </div>
+    <div class="subview" id="s2">
+      <div class="table-wrap"><table><thead><tr><th>代码</th><th>名称</th><th>T+1 (12-18)</th><th>T+3 (12-22)</th><th>T+5 (12-24)</th><th>是否触发卖点</th></tr></thead><tbody id="revBody2"></tbody></table></div>
+      <div class="tfoot-note">T+1 = 12-18，T+3 = 12-22，T+5 = 12-24（遇节假日顺延）。收益率基准 = 入选价，未到期不预估。</div>
+    </div>
+    <div class="subview" id="s3">
+      <div class="table-wrap"><table><thead><tr><th>代码</th><th>名称</th><th>选股理由</th><th>板块归属</th><th>触发信号</th><th>信号可信度</th></tr></thead><tbody id="revBody3"></tbody></table></div>
+      <div class="tfoot-note">首日理由 / 板块全部缺失——这正是新流程「入选时强制标签 + 卖点」要根治的问题。</div>
+    </div>
+    <div class="subview" id="s4">
+      <div class="table-wrap"><table><thead><tr><th>代码</th><th>名称</th><th>主力净流入(万)</th><th>5日主力(万)</th><th>计划买点</th><th>计划卖点</th><th>实际执行</th><th>执行偏差</th></tr></thead><tbody id="revBody4"></tbody></table></div>
+      <div class="tfoot-note">净流入仅浙江荣泰 (+2520 万)、华盛昌 (+3408 万) 2 只；净流出 8 只合计约 −4.87 亿元。</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><div class="panel-title"><span class="bar"></span>今日复盘笔记</div><span class="panel-sub">人写三句 · 不可自动化 · 可编辑</span></div>
+    <div class="note-grid">
+      <div class="note-box n1"><label>✓ 做对了什么</label><textarea id="noteGood">有截图留痕，入选时点和价格可追溯，这是复盘能成立的前提。
+选股覆盖面分散（10 只跨多个板块），没有单吊一只。</textarea></div>
+      <div class="note-box n2"><label>✕ 做错了什么</label><textarea id="noteBad">早盘 10:06 追进去，到收盘 10 只涨幅全部缩水，平均 −1.67pct——早盘追高在这批样本里系统性失效。
+10 只全部「未设计划买点与卖点」，等于没有交易计划，无法客观评估执行质量。
+选股理由与板块归属全部缺失，事后无法统计哪类信号有效。</textarea></div>
+      <div class="note-box n3"><label>→ 下次要改的一条规则</label><textarea id="noteRule">入选时强制写一句选股理由 + 一个计划卖点，写不出来就不入选。若仍想做早盘，改为「等 10:30 后确认不破均价再考虑」，避免 10:06 冲动买入。</textarea></div>
+    </div>
+    <div class="btn-row"><button class="btn primary" id="saveReview">保存复盘</button></div>
+  </div>
+</section>
+
+<!-- ==================== 03 T+N 回填 ==================== -->
+<section class="view" id="view-backfill">
+  <div class="note">
+    演示设定：当前模拟日期 <b>2026-12-18</b>（T+1 到期日）。T+1 列金色角标为今日待回填；T+3 / T+5 未到期留空。
+    点击「一键回填」将待回填转为已回填（<b>示例收益值，非真实行情</b>）。未到期绝不预估。
+  </div>
+
+  <div class="panel" style="margin-bottom:30px">
+    <div class="panel-head"><div class="panel-title"><span class="bar"></span>回填进度</div><button class="btn primary" id="backfillBtn">一键回填今日到期</button></div>
+    <div class="bf-summary">
+      <div class="bf-sum"><div class="n up" id="pendingNum">8</div><div class="l">今日待回填（只）</div></div>
+      <div class="bf-sum"><div class="n down" id="filledNum">2</div><div class="l">已回填（只）</div></div>
+      <div class="bf-sum"><div class="n muted" id="notDueNum">20</div><div class="l">未到期（格）</div></div>
+      <div class="bf-sum"><div class="n dim">0</div><div class="l">待补充（格）</div></div>
+    </div>
+    <div class="legend">
+      <span><span class="badge gray"><span class="d"></span>未到期</span></span>
+      <span><span class="badge gold"><span class="d"></span>待回填</span></span>
+      <span><span class="badge green"><span class="d"></span>已回填</span></span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><div class="panel-title"><span class="bar"></span>选股跟踪 · T+N 状态</div><span class="panel-sub">收益基准 = 入选价</span></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>代码</th><th>名称</th><th>入选价</th><th>T+1 (12-18)</th><th>T+3 (12-22)</th><th>T+5 (12-24)</th></tr></thead>
+      <tbody id="bfBody"></tbody>
+    </table></div>
+  </div>
+</section>
+
+<!-- ==================== 04 历史查询 ==================== -->
+<section class="view" id="view-history">
+  <div class="panel" style="margin-bottom:30px">
+    <div class="panel-head"><div class="panel-title"><span class="bar"></span>筛选条件</div><span class="panel-sub" id="histCount">共 16 条记录</span></div>
+    <div class="filters">
+      <div><label class="field">开始日期</label><input type="date" id="fDateFrom" value="2026-12-15"></div>
+      <div><label class="field">结束日期</label><input type="date" id="fDateTo" value="2026-12-17"></div>
+      <div><label class="field">代码 / 名称</label><input type="text" id="fKeyword" placeholder="如 000823 或 超声"></div>
+      <div><label class="field">涨跌</label><select id="fDir"><option value="">全部</option><option value="up">上涨</option><option value="down">下跌</option></select></div>
+      <div><label class="field">资金流向</label><select id="fFlow"><option value="">全部</option><option value="in">净流入</option><option value="out">净流出</option></select></div>
+    </div>
+    <div class="btn-row"><button class="btn primary" id="fQuery">查询</button><button class="btn" id="fReset">重置</button></div>
+  </div>
+
+  <div class="subtabs" id="histSwitch" style="margin-bottom:22px">
+    <div class="subtab on" data-panel="hp-list"><span class="sn">A</span>列表</div>
+    <div class="subtab" data-panel="hp-calendar"><span class="sn">B</span>月历热力图</div>
+    <div class="subtab" data-panel="hp-matrix"><span class="sn">C</span>T+N 矩阵</div>
+  </div>
+
+  <div class="subview on" id="hp-list">
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title"><span class="bar"></span>历史记录</div><span class="panel-sub">2026-12-17 为真实首日数据；其余为演示补充</span></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>日期</th><th>代码</th><th>名称</th><th>入选价</th><th>收盘价</th><th>当日涨跌%</th><th>漂移pct</th><th>主力净流入(万)</th><th>数据源</th></tr></thead>
+        <tbody id="histBody"></tbody>
+      </table></div>
+      <div class="tfoot-note" id="histEmpty" style="display:none;color:var(--brass)">没有符合条件的记录，请调整筛选条件。</div>
+    </div>
+  </div>
+
+  <div class="subview" id="hp-calendar">
+    <div class="cal-layout">
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title"><span class="bar"></span>2026 年 12 月 · 平均漂移热力图</div><span class="panel-sub">点击有着色日期查看当日摘要</span></div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="cal-legend">
+          <span><i class="sw" style="background:rgba(224,82,82,.82)"></i>负漂移 / 机会缩水（越深越严重）</span>
+          <span><i class="sw" style="background:rgba(53,161,123,.75)"></i>正漂移 / 机会增强</span>
+          <span><i class="sw" style="background:rgba(138,141,134,.12)"></i>无数据</span>
+        </div>
+        <div class="tfoot-note">色阶按当日「平均漂移」映射：负漂移偏朱红，正漂移偏青绿，无数据为墨灰。仅 12-17 为真实首日数据；浅色演示格用于展示色阶含义，已在角标注明「示例」。</div>
+      </div>
+      <div class="cal-detail" id="calDetail"></div>
+    </div>
+  </div>
+
+  <div class="subview" id="hp-matrix">
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title"><span class="bar"></span>T+N 收益矩阵 · 2026-12-17 批次</div><span class="panel-sub">10 只 × 3 期 · 首日全部未到期</span></div>
+      <div class="matrix-wrap"><table class="matrix">
+        <thead><tr><th>代码 / 名称</th><th>T+1<span>目标 12-18</span></th><th>T+3<span>目标 12-22</span></th><th>T+5<span>目标 12-24</span></th></tr></thead>
+        <tbody id="matrixBody"></tbody>
+      </table></div>
+      <div class="tfoot-note">每格显示状态与到期日；收益率为空即「未到期」，<b style="color:var(--brass)">绝不编造收益</b>。基准日 2026-12-17，T+N 按交易日递推并跳过周末。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 05 统计看板 ==================== -->
+<section class="view" id="view-stats">
+  <div class="note">
+    看板 6 图：<b>每张图回答一个具体问题</b>，并标注样本量 n。空值不计入统计；T+N 收益图当前 n=0（未到期），尚不可计算。真实数据来自首日 10 条，标注「示例」者为演示占位。
+  </div>
+  <div class="grid-charts" id="chartsGrid"></div>
+</section>
+
+</main>
+
+<footer>
+  免责声明：本原型为基于公开数据的个人复盘工具设计，不构成投资建议。市场有风险，投资需谨慎。过往表现不预示未来收益。
+</footer>
+
+<div id="toast"><span class="ic">✓</span><span id="toastMsg"></span></div>
+
+<script>
+/* ==================== 数据（首日真实行情，来自 seed） ==================== */
+const RAW = [
+  {code:'603119',name:'浙江荣泰',pick:69.29,close:67.55,day:1.24, entry:3.85, drift:-2.61,flow:2520,  flow5:69465, vol:1.09,turn:7.04, sector:'汽车零部件',tags:['放量突破','板块催化'],cred:'高',sell:'72.50'},
+  {code:'603991',name:'领先股份',pick:133.01,close:129.74,day:-3.54,entry:-1.11,drift:-2.43,flow:-5596, flow5:20312, vol:0.58,turn:2.22, sector:'通用设备',  tags:['消息刺激'],           cred:'中',sell:'138.00'},
+  {code:'603738',name:'泰晶科技',pick:23.76, close:23.68, day:1.41, entry:1.76, drift:-0.35,flow:-1640, flow5:-1563,  vol:1.00,turn:5.51, sector:'电子元件',   tags:['回踩均线'],           cred:'中',sell:'25.00'},
+  {code:'002980',name:'华盛昌',  pick:67.88, close:67.56, day:0.91, entry:1.39, drift:-0.48,flow:3408,  flow5:-9870,  vol:0.69,turn:6.37, sector:'仪器仪表',   tags:['资金流入'],           cred:'高',sell:'71.00'},
+  {code:'603803',name:'瑞斯康达',pick:9.13,  close:9.03,  day:0.11, entry:1.22, drift:-1.11,flow:-12,    flow5:3756,   vol:1.06,turn:8.93, sector:'通信设备',   tags:['放量突破'],           cred:'中',sell:'9.80'},
+  {code:'002048',name:'宁波华翔',pick:21.03, close:20.54, day:-0.48,entry:1.89, drift:-2.37,flow:-10668, flow5:15008,  vol:1.42,turn:7.88, sector:'汽车零部件', tags:['板块催化'],           cred:'中',sell:'22.00'},
+  {code:'002213',name:'大为股份',pick:20.99, close:20.81, day:-2.02,entry:-1.18,drift:-0.84,flow:-3166,  flow5:11193,  vol:1.49,turn:10.10,sector:'电子元件',   tags:['龙头跟风'],           cred:'低',sell:'21.80'},
+  {code:'603920',name:'世运电路',pick:39.72, close:38.64, day:-0.67,entry:2.11, drift:-2.78,flow:-9475,  flow5:17603,  vol:1.14,turn:3.62, sector:'电子元件',   tags:['资金流入'],           cred:'中',sell:'41.00'},
+  {code:'000823',name:'超声电子',pick:21.35, close:20.87, day:0.34, entry:2.64, drift:-2.30,flow:-19192, flow5:37949,  vol:1.32,turn:20.62,sector:'电子元件',   tags:['回踩均线'],           cred:'低',sell:'22.50'},
+  {code:'603083',name:'剑桥科技',pick:106.82,close:105.35,day:-0.89,entry:0.49, drift:-1.38,flow:-4849,  flow5:37780,  vol:1.25,turn:10.40,sector:'通信设备',   tags:['放量突破'],           cred:'中',sell:'112.00'}
+];
+const PICKS = RAW.map(r => Object.assign({}, r, {prev: r.close/(1+r.day/100)}));
+const SIGNALS = ['放量突破','板块催化','资金流入','回踩均线','消息刺激','龙头跟风','待补充'];
+const SECTORS = ['汽车零部件','通用设备','电子元件','仪器仪表','通信设备','半导体','医药生物','新能源','食品饮料','待补充'];
+const CREDIBLES = ['高','中','低','待评估'];
+
+const minus = s => String(s).replace('-','−');
+const fmt  = n => minus(Number(n).toFixed(2));
+const sgn  = n => (n>0?'+':'')+minus(Number(n).toFixed(2));
+const cls  = n => n>0?'up':n<0?'down':'dim';
+const flowFmt = n => (n>0?'+':'')+minus(Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}));
+
+/* ==================== Toast ==================== */
+let toastTimer;
+function toast(msg, err){
+  const t=document.getElementById('toast');
+  document.getElementById('toastMsg').textContent=msg;
+  t.classList.toggle('err',!!err);
+  t.querySelector('.ic').textContent=err?'!':'✓';
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+/* ==================== Tabs ==================== */
+document.querySelectorAll('#tabbar .tab').forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    document.querySelectorAll('#tabbar .tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('view-'+tab.dataset.view).classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+});
+
+/* ==================== 01 录入 ==================== */
+let selected=0;
+function renderEntry(){
+  document.getElementById('entryBody').innerHTML=PICKS.map((r,i)=>`
+    <tr data-i="${i}" class="${i===selected?'sel':''}">
+      <td class="num">${r.code}</td><td>${r.name}</td>
+      <td><input class="cell-input" type="number" step="0.01" value="${fmt(r.pick)}" data-f="pick" data-i="${i}"></td>
+      <td><input class="cell-input" type="number" step="0.01" value="${fmt(r.close)}" data-f="close" data-i="${i}"></td>
+      <td class="num ${cls(r.day)}" id="d-day-${i}">${sgn(r.day)}</td>
+      <td class="num ${cls(r.entry)}" id="d-entry-${i}">${sgn(r.entry)}</td>
+      <td class="num ${cls(r.drift)}" id="d-drift-${i}">${sgn(r.drift)}</td>
+      <td class="num ${cls(r.flow)}">${flowFmt(r.flow)}</td>
+      <td>${r.tags.map(t=>`<span class="tag-mini">${t}</span>`).join('')}</td>
+      <td><input class="cell-input sell" type="text" value="${r.sell}" data-f="sell" data-i="${i}"></td>
+    </tr>`).join('');
+}
+function recompute(i){
+  const r=PICKS[i];
+  r.day=+(((r.close/r.prev)-1)*100).toFixed(2);
+  r.drift=+(r.day-r.entry).toFixed(2);
+  const a=document.getElementById('d-day-'+i), b=document.getElementById('d-drift-'+i);
+  a.textContent=sgn(r.day); a.className='num '+cls(r.day);
+  b.textContent=sgn(r.drift); b.className='num '+cls(r.drift);
+}
+document.getElementById('entryBody').addEventListener('input',e=>{
+  const inp=e.target.closest('input'); if(!inp)return;
+  const i=+inp.dataset.i,f=inp.dataset.f,r=PICKS[i];
+  if(f==='pick'){
+    r.pick=parseFloat(inp.value)||0;
+    r.entry=+(((r.pick/r.prev)-1)*100).toFixed(2);
+    const d=document.getElementById('d-entry-'+i);
+    d.textContent=sgn(r.entry); d.className='num '+cls(r.entry);
+    recompute(i);
+  }else if(f==='close'){ r.close=parseFloat(inp.value)||0; recompute(i); }
+  else if(f==='sell'){ r.sell=inp.value; }
+});
+document.getElementById('entryBody').addEventListener('click',e=>{
+  const tr=e.target.closest('tr'); if(!tr||e.target.tagName==='INPUT')return;
+  selected=+tr.dataset.i;
+  document.querySelectorAll('#entryBody tr').forEach(x=>x.classList.remove('sel'));
+  tr.classList.add('sel'); renderPanel();
+});
+function renderPanel(){
+  const r=PICKS[selected];
+  document.getElementById('editingLabel').textContent=r.code+' · '+r.name;
+  document.getElementById('signalChips').innerHTML=SIGNALS.map(s=>`<span class="chip ${r.tags.includes(s)?'on':''}" data-s="${s}">${s}</span>`).join('');
+  document.getElementById('sectorSel').value=r.sector;
+  document.getElementById('credRadios').innerHTML=CREDIBLES.map(c=>`<span class="radio ${r.cred===c?'on':''}" data-c="${c}">${c}</span>`).join('');
+  document.getElementById('sellInput').value=r.sell;
+}
+document.getElementById('signalChips').addEventListener('click',e=>{
+  const c=e.target.closest('.chip'); if(!c)return;
+  const r=PICKS[selected],s=c.dataset.s;
+  r.tags=r.tags.includes(s)?r.tags.filter(x=>x!==s):[...r.tags,s];
+  renderPanel(); renderEntry();
+});
+document.getElementById('sectorSel').innerHTML=SECTORS.map(s=>`<option value="${s}">${s}</option>`).join('');
+document.getElementById('sectorSel').addEventListener('change',e=>{PICKS[selected].sector=e.target.value;});
+document.getElementById('credRadios').addEventListener('click',e=>{
+  const c=e.target.closest('.radio'); if(!c)return;
+  PICKS[selected].cred=c.dataset.c; renderPanel();
+});
+document.getElementById('sellInput').addEventListener('input',e=>{PICKS[selected].sell=e.target.value;});
+document.getElementById('genBtn').addEventListener('click',()=>{
+  const raw=document.getElementById('codeInput').value;
+  const codes=raw.split(/[\n,，\s]+/).map(s=>s.trim()).filter(s=>/^\d{6}$/.test(s));
+  if(!codes.length){toast('未识别到有效的 6 位代码',true);return;}
+  codes.forEach((code,i)=>{if(PICKS[i])PICKS[i].code=code;});
+  renderEntry(); renderPanel();
+  document.getElementById('genInfo').textContent='已生成 '+codes.length+' 行表格';
+  toast('已生成 '+codes.length+' 行（代码保留前导零）');
+});
+document.getElementById('clearBtn').addEventListener('click',()=>{
+  document.getElementById('codeInput').value='';
+  document.getElementById('genInfo').textContent='已识别 0 个代码';
+  toast('已清空粘贴区');
+});
+document.getElementById('saveBtn').addEventListener('click',()=>{
+  const bad=PICKS.findIndex(r=>!r.sell.trim()||!r.tags.length||!r.sector);
+  if(bad>=0){selected=bad;renderEntry();renderPanel();toast(PICKS[bad].code+' 缺少信号标签 / 板块 / 卖点，无法保存',true);return;}
+  toast('已保存 '+PICKS.length+' 条选股记录（2026-12-17）');
+});
+
+/* ==================== 02 当日复盘 ==================== */
+document.querySelectorAll('#reviewSubtabs .subtab').forEach(t=>{
+  t.addEventListener('click',()=>{
+    document.querySelectorAll('#reviewSubtabs .subtab').forEach(x=>x.classList.remove('on'));
+    document.querySelectorAll('#view-review .subview').forEach(x=>x.classList.remove('on'));
+    t.classList.add('on'); document.getElementById(t.dataset.sub).classList.add('on');
+  });
+});
+document.getElementById('revBody1').innerHTML=PICKS.map(r=>`<tr>
+  <td class="num">${r.code}</td><td>${r.name}</td>
+  <td class="num">${fmt(r.pick)}</td><td class="num">${fmt(r.close)}</td>
+  <td class="num ${cls(r.day)}">${sgn(r.day)}</td><td class="num ${cls(r.drift)}">${sgn(r.drift)}</td>
+  <td class="num">${fmt(r.vol)}</td><td class="num">${fmt(r.turn)}</td></tr>`).join('');
+document.getElementById('revBody2').innerHTML=PICKS.map(r=>`<tr>
+  <td class="num">${r.code}</td><td>${r.name}</td>
+  <td class="ro">待填</td><td class="ro">待填</td><td class="ro">待填</td><td class="ro">未设</td></tr>`).join('');
+document.getElementById('revBody3').innerHTML=PICKS.map(r=>`<tr>
+  <td class="num">${r.code}</td><td>${r.name}</td>
+  <td class="ro">待补充</td><td class="ro">待补充</td>
+  <td>${r.code==='000823'?'截图短线精灵：10:04 大笔卖出 2137 手':'<span class="ro">待补充</span>'}</td>
+  <td>${r.code==='000823'?'低（单一盘口信号）':'<span class="ro">待评估</span>'}</td></tr>`).join('');
+document.getElementById('revBody4').innerHTML=PICKS.map(r=>`<tr>
+  <td class="num">${r.code}</td><td>${r.name}</td>
+  <td class="num ${cls(r.flow)}">${flowFmt(r.flow)}</td><td class="num ${cls(r.flow5)}">${flowFmt(r.flow5)}</td>
+  <td class="ro">未设</td><td class="ro">未设</td><td class="ro">待补充</td><td class="ro">待补充</td></tr>`).join('');
+document.getElementById('saveReview').addEventListener('click',()=>{
+  const n=[noteGood,noteBad,noteRule].filter(x=>x.value.trim()).length;
+  toast(n===3?'复盘已保存（做对 / 做错 / 下次规则）':'复盘笔记未填满，请补充后再保存',n!==3);
+});
+
+/* ==================== 03 T+N 回填 ==================== */
+const MOCK_T1=[1.85,-0.42];
+const bfState=PICKS.map((r,i)=>({
+  code:r.code,name:r.name,pick:r.pick,
+  t1:i<2?{status:'filled',val:MOCK_T1[i]}:{status:'pending',val:null},
+  t3:{status:'notdue',val:null}, t5:{status:'notdue',val:null}
+}));
+function badge(st){
+  const m={notdue:['gray','未到期'],pending:['gold','待回填'],filled:['green','已回填']};
+  return '<span class="badge '+m[st][0]+'"><span class="d"></span>'+m[st][1]+'</span>';
+}
+function cellVal(c){return c.status==='filled'?'<span class="num '+cls(c.val)+'">'+sgn(c.val)+'</span>':'<span class="dim">—</span>';}
+function cellHtml(c){return '<span class="bf-cell '+c.status+'">'+badge(c.status)+' <span style="margin-left:6px">'+cellVal(c)+'</span></span>';}
+function renderBF(){
+  document.getElementById('bfBody').innerHTML=bfState.map(r=>`<tr>
+    <td class="num">${r.code}</td><td>${r.name}</td><td class="num">${fmt(r.pick)}</td>
+    <td>${cellHtml(r.t1)}</td><td>${cellHtml(r.t3)}</td><td>${cellHtml(r.t5)}</td></tr>`).join('');
+  const pending=bfState.filter(r=>r.t1.status==='pending').length;
+  const filled=bfState.filter(r=>r.t1.status==='filled').length;
+  const notdue=bfState.reduce((n,r)=>n+[r.t1,r.t3,r.t5].filter(c=>c.status==='notdue').length,0);
+  document.getElementById('pendingNum').textContent=pending;
+  document.getElementById('filledNum').textContent=filled;
+  document.getElementById('notDueNum').textContent=notdue;
+  document.getElementById('tabDot').style.display=pending?'inline-block':'none';
+}
+document.getElementById('backfillBtn').addEventListener('click',()=>{
+  const list=bfState.filter(r=>r.t1.status==='pending');
+  if(!list.length){toast('今日已无待回填记录');return;}
+  list.forEach((r,i)=>{r.t1={status:'filled',val:+(-2.4+((i*1.7)%6)).toFixed(2)};});
+  renderBF(); toast('已回填 '+list.length+' 只 T+1 收益（示例值，非真实行情）');
+});
+renderBF();
+
+/* ==================== 04 历史查询 ==================== */
+const HIST=[
+  ...PICKS.map(r=>({date:'2026-12-17',...r,source:'真实'})),
+  {date:'2026-12-16',code:'300124',name:'汇川技术',pick:58.40,close:59.12,day:1.23,drift:0.45,flow:1860, source:'示例'},
+  {date:'2026-12-16',code:'002594',name:'比亚迪',  pick:272.10,close:268.55,day:-1.31,drift:-0.88,flow:-5420,source:'示例'},
+  {date:'2026-12-16',code:'600519',name:'贵州茅台',pick:1523.00,close:1531.50,day:0.56,drift:0.31,flow:3120, source:'示例'},
+  {date:'2026-12-15',code:'000001',name:'平安银行',pick:11.62,close:11.51,day:-0.95,drift:-0.42,flow:-1180,source:'示例'},
+  {date:'2026-12-15',code:'601899',name:'紫金矿业',pick:16.88,close:17.25,day:2.19,drift:1.04,flow:6240, source:'示例'},
+  {date:'2026-12-15',code:'002415',name:'海康威视',pick:31.05,close:30.72,day:-1.06,drift:-0.63,flow:-2870,source:'示例'}
+];
+function renderHist(){
+  const from=document.getElementById('fDateFrom').value,to=document.getElementById('fDateTo').value;
+  const kw=document.getElementById('fKeyword').value.trim().toLowerCase();
+  const dir=document.getElementById('fDir').value,flow=document.getElementById('fFlow').value;
+  const rows=HIST.filter(r=>
+    (!from||r.date>=from)&&(!to||r.date<=to)&&
+    (!kw||r.code.toLowerCase().includes(kw)||r.name.toLowerCase().includes(kw))&&
+    (!dir||(dir==='up'?r.day>0:r.day<0))&&
+    (!flow||(flow==='in'?r.flow>0:r.flow<0))
+  );
+  document.getElementById('histBody').innerHTML=rows.map(r=>`<tr>
+    <td class="num">${r.date}</td><td class="num">${r.code}</td><td>${r.name}</td>
+    <td class="num">${fmt(r.pick)}</td><td class="num">${fmt(r.close)}</td>
+    <td class="num ${cls(r.day)}">${sgn(r.day)}</td><td class="num ${cls(r.drift)}">${sgn(r.drift)}</td>
+    <td class="num ${cls(r.flow)}">${flowFmt(r.flow)}</td>
+    <td>${r.source==='真实'?'<span class="badge green"><span class="d"></span>真实</span>':'<span class="badge gray">示例</span>'}</td></tr>`).join('');
+  document.getElementById('histCount').textContent='共 '+rows.length+' 条记录';
+  document.getElementById('histEmpty').style.display=rows.length?'none':'block';
+}
+document.getElementById('fQuery').addEventListener('click',()=>{renderHist();toast('筛选完成');});
+document.getElementById('fReset').addEventListener('click',()=>{
+  document.getElementById('fDateFrom').value='2026-12-15';
+  document.getElementById('fDateTo').value='2026-12-17';
+  document.getElementById('fKeyword').value='';
+  document.getElementById('fDir').value='';
+  document.getElementById('fFlow').value='';
+  renderHist(); toast('筛选条件已重置');
+});
+renderHist();
+
+/* ---- 视图切换 列表 / 月历 / 矩阵 ---- */
+document.querySelectorAll('#histSwitch .subtab').forEach(t=>{
+  t.addEventListener('click',()=>{
+    document.querySelectorAll('#histSwitch .subtab').forEach(x=>x.classList.remove('on'));
+    document.querySelectorAll('#view-history > .subview').forEach(x=>x.classList.remove('on'));
+    t.classList.add('on'); document.getElementById(t.dataset.panel).classList.add('on');
+  });
+});
+
+/* ---- 月历热力图 ---- */
+// 2026-12-01 为周二；周一起始，故首行前面空 1 格。仅 12-17 为真实数据，浅色格为演示色阶。
+const HEAT={
+  11:{d:+1.32,demo:true}, 12:{d:+0.46,demo:true},
+  15:{d:-0.62,demo:true}, 16:{d:-1.05,demo:true},
+  17:{d:-1.67,demo:false}
+};
+function heatStyle(d){
+  if(d===null) return {bg:'rgba(138,141,134,.12)',fg:'var(--ink-3)',bd:'var(--line)'};
+  const a=Math.min(1,Math.abs(d)/2.8);
+  if(d<0) return {bg:'rgba(224,82,82,'+(0.14+0.7*a).toFixed(2)+')',fg:'#f6e7e5',bd:'rgba(224,82,82,.5)'};
+  if(d>0) return {bg:'rgba(53,161,123,'+(0.14+0.66*a).toFixed(2)+')',fg:'#e5f4ee',bd:'rgba(53,161,123,.5)'};
+  return {bg:'rgba(138,141,134,.2)',fg:'var(--ink-2)',bd:'var(--line)'};
+}
+function renderCalendar(){
+  const dow=['一','二','三','四','五','六','日'];
+  let html=dow.map(d=>'<div class="cal-dow">'+d+'</div>').join('');
+  const lead=1; // 12-01 周二
+  for(let i=0;i<lead;i++) html+='<div class="cal-cell empty"></div>';
+  for(let day=1;day<=31;day++){
+    const h=HEAT[day];
+    if(!h){
+      html+='<div class="cal-cell"><span class="cal-day">'+day+'</span><span class="cal-val dim">·</span></div>';
+      continue;
+    }
+    const st=heatStyle(h.d);
+    const val=(h.d>0?'+':'−')+Math.abs(h.d).toFixed(2);
+    html+='<div class="cal-cell has '+(day===17?'sel':'')+'" data-day="'+day+'" style="background:'+st.bg+';color:'+st.fg+';border-color:'+st.bd+'">'+
+      (h.demo?'<span class="cal-mark">示例</span>':'')+
+      '<span class="cal-day">'+day+'</span><span class="cal-val">'+val+'</span></div>';
+  }
+  document.getElementById('calGrid').innerHTML=html;
+  document.querySelectorAll('#calGrid .cal-cell.has').forEach(c=>{
+    c.addEventListener('click',()=>{
+      document.querySelectorAll('#calGrid .cal-cell').forEach(x=>x.classList.remove('sel'));
+      c.classList.add('sel'); renderCalDetail(+c.dataset.day);
+    });
+  });
+  renderCalDetail(17);
+}
+function renderCalDetail(day){
+  const h=HEAT[day];
+  if(!h){document.getElementById('calDetail').innerHTML='<div class="cd-date">12 月 '+day+' 日</div><div class="cd-tag">无数据</div><div class="cd-line">当日无选股记录，点击有着色日期查看复盘摘要。</div>';return;}
+  if(day!==17){
+    document.getElementById('calDetail').innerHTML=
+      '<div class="cd-date">12 月 '+day+' 日</div><div class="cd-tag">演示数据 · 用于展示色阶</div>'+
+      '<div class="cd-grid"><div><div class="cd-k">平均漂移</div><div class="cd-v '+(h.d>0?'up':'down')+'">'+(h.d>0?'+':'−')+Math.abs(h.d).toFixed(2)+'</div></div></div>'+
+      '<div class="cd-line">该日着色为<b>示例</b>，仅用于演示热力图色阶含义，不代表真实行情。</div>';
+    return;
+  }
+  document.getElementById('calDetail').innerHTML=
+    '<div class="cd-date">12 月 17 日</div><div class="cd-tag">真实首日 · 10 条样本</div>'+
+    '<div class="cd-grid">'+
+      '<div><div class="cd-k">收盘涨跌</div><div class="cd-v"><span class="up">5 涨</span> <span class="dim">/</span> <span class="down">5 跌</span></div></div>'+
+      '<div><div class="cd-k">平均漂移</div><div class="cd-v down">−1.67</div></div>'+
+      '<div><div class="cd-k">主力资金</div><div class="cd-v down">−4.87<small style="font-size:13px;color:var(--ink-2)"> 亿</small></div></div>'+
+      '<div><div class="cd-k">资金方向</div><div class="cd-v">2 <small style="font-size:13px;color:var(--ink-2)">入 / 8 出</small></div></div>'+
+    '</div>'+
+    '<div class="cd-line"><b>当日摘要：</b>10:06 时 8 涨 2 跌，到收盘 10 只涨幅全部回吐，平均漂移 −1.67pct；主力净流出 −48670 万（−4.87 亿），仅 2 只净流入。<b>教训：</b>早盘追高在本批样本中系统性失效。</div>';
+}
+renderCalendar();
+
+/* ---- T+N 矩阵（首日全部未到期，绝不编造收益） ---- */
+document.getElementById('matrixBody').innerHTML=PICKS.map(r=>{
+  const cell='<div class="mx-cell"><span class="badge gray"><span class="d"></span>未到期</span><span class="mx-date">目标日</span></div>';
+  return '<tr><td class="num"><span class="mx-code">'+r.code+'</span><span class="mx-name">'+r.name+'</span></td>'+
+    '<td>'+cell.replace('目标日','12-18')+'</td>'+
+    '<td>'+cell.replace('目标日','12-22')+'</td>'+
+    '<td>'+cell.replace('目标日','12-24')+'</td></tr>';
+}).join('');
+
+/* ==================== 05 统计看板（纯 SVG） ==================== */
+const AX='rgba(232,224,208,.14)',TX='#6f726e',T2='#a8a89e',TXL='#ece6da';
+const BRASS='#c9a227',UP='#e05252',DOWN='#35a17b';
+function barSVG(items,{max=100,fmtv=v=>v+'',color=BRASS}={}){
+  const W=360,H=180,L=40,R=12,T=16,B=38,iw=W-L-R,ih=H-T-B,step=iw/items.length;
+  const bw=Math.min(44,step*0.55);
+  let s='<svg viewBox="0 0 '+W+' '+H+'" class="chart-svg">';
+  for(let i=0;i<=4;i++){
+    const y=T+ih*i/4;
+    s+='<line x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" stroke="'+AX+'" stroke-width="1"/>';
+    s+='<text x="'+(L-6)+'" y="'+(y+3)+'" text-anchor="end" fill="'+TX+'" font-size="10">'+Math.round(max*(4-i)/4)+'</text>';
+  }
+  items.forEach((it,i)=>{
+    const v=Number(it.value)||0,bh=Math.max(0,Math.min(1,v/max))*ih;
+    const x=L+step*i+(step-bw)/2,y=T+ih-bh,c=it.color||color;
+    s+='<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+bh.toFixed(1)+'" fill="'+c+'"/>';
+    s+='<text x="'+(x+bw/2).toFixed(1)+'" y="'+(y-5).toFixed(1)+'" text-anchor="middle" fill="'+TXL+'" font-size="10">'+fmtv(v)+'</text>';
+    s+='<text x="'+(x+bw/2).toFixed(1)+'" y="'+(H-12)+'" text-anchor="middle" fill="'+T2+'" font-size="10">'+it.label+'</text>';
+  });
+  return s+'</svg>';
+}
+function divergeSVG(items,{max=20000}={}){
+  const W=360,H=180,L=48,R=12,T=16,B=38,iw=W-L-R,ih=H-T-B;
+  const zeroY=T+ih/2,scale=(ih/2)/max,step=iw/items.length,bw=Math.min(40,step*0.55);
+  let s='<svg viewBox="0 0 '+W+' '+H+'" class="chart-svg">';
+  for(let i=0;i<=4;i++){
+    const y=T+ih*i/4,val=max-(2*max)*i/4;
+    s+='<line x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" stroke="'+AX+'" stroke-width="1"/>';
+    s+='<text x="'+(L-6)+'" y="'+(y+3)+'" text-anchor="end" fill="'+TX+'" font-size="9">'+Math.round(val/1000)+'k</text>';
+  }
+  s+='<line x1="'+L+'" y1="'+zeroY+'" x2="'+(W-R)+'" y2="'+zeroY+'" stroke="'+T2+'" stroke-width="1"/>';
+  items.forEach((it,i)=>{
+    const v=Number(it.value)||0,bh=Math.abs(v)*scale;
+    const x=L+step*i+(step-bw)/2,y=v>=0?zeroY-bh:zeroY,c=v>=0?UP:DOWN;
+    s+='<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+bh.toFixed(1)+'" fill="'+c+'"/>';
+    s+='<text x="'+(x+bw/2).toFixed(1)+'" y="'+(H-12)+'" text-anchor="middle" fill="'+T2+'" font-size="9">'+it.label+'</text>';
+  });
+  return s+'</svg>';
+}
+function hbarSVG(items,{max=25}={}){
+  const W=360,H=210,L=86,R=40,T=8,B=14,iw=W-L-R,rh=(H-T-B)/items.length;
+  let s='<svg viewBox="0 0 '+W+' '+H+'" class="chart-svg">';
+  for(let i=0;i<=4;i++){
+    const xx=L+iw*i/4;
+    s+='<line x1="'+xx+'" y1="'+T+'" x2="'+xx+'" y2="'+(H-B)+'" stroke="'+AX+'" stroke-width="1"/>';
+    s+='<text x="'+xx+'" y="'+(H-2)+'" text-anchor="middle" fill="'+TX+'" font-size="9">'+Math.round(max*i/4)+'</text>';
+  }
+  items.forEach((it,i)=>{
+    const bw=Math.max(0,it.value/max)*iw,y=T+rh*i+rh*0.2,bh=rh*0.55;
+    s+='<text x="'+(L-8)+'" y="'+(y+bh/2+3)+'" text-anchor="end" fill="'+T2+'" font-size="10">'+it.label+'</text>';
+    s+='<rect x="'+L+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+bh.toFixed(1)+'" fill="'+(it.color||BRASS)+'"/>';
+    s+='<text x="'+(L+bw+5).toFixed(1)+'" y="'+(y+bh/2+3)+'" fill="'+TXL+'" font-size="10">'+it.value.toFixed(2)+'</text>';
+  });
+  return s+'</svg>';
+}
+function scatterSVG(pts){
+  const W=360,H=180,L=46,R=14,T=16,B=38,iw=W-L-R,ih=H-T-B;
+  const xs=pts.map(p=>p.x),xmin=Math.min(...xs)*1.15,xmax=Math.max(...xs)*1.15,ymin=-4,ymax=4;
+  const X=v=>L+iw*(v-xmin)/(xmax-xmin),Y=v=>T+ih*(ymax-v)/(ymax-ymin);
+  let s='<svg viewBox="0 0 '+W+' '+H+'" class="chart-svg">';
+  for(let i=0;i<=4;i++){
+    const y=T+ih*i/4;
+    s+='<line x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" stroke="'+AX+'" stroke-width="1"/>';
+  }
+  s+='<line x1="'+L+'" y1="'+Y(0)+'" x2="'+(W-R)+'" y2="'+Y(0)+'" stroke="'+T2+'" stroke-dasharray="3 3"/>';
+  pts.forEach(p=>{
+    s+='<circle cx="'+X(p.x).toFixed(1)+'" cy="'+Y(p.y).toFixed(1)+'" r="4.4" fill="'+(p.y>=0?UP:DOWN)+'" stroke="'+T2+'" stroke-width=".7"/>';
+  });
+  s+='<text x="'+L+'" y="'+(H-12)+'" fill="'+TX+'" font-size="10">净流出</text>';
+  s+='<text x="'+(W-R)+'" y="'+(H-12)+'" text-anchor="end" fill="'+TX+'" font-size="10">净流入 →</text>';
+  s+='<text x="'+(L-6)+'" y="'+(T+8)+'" text-anchor="end" fill="'+TX+'" font-size="9">+4</text>';
+  s+='<text x="'+(L-6)+'" y="'+(T+ih/2+3)+'" text-anchor="end" fill="'+TX+'" font-size="9">0</text>';
+  s+='<text x="'+(L-6)+'" y="'+(T+ih+3)+'" text-anchor="end" fill="'+TX+'" font-size="9">−4</text>';
+  return s+'</svg>';
+}
+function emptySVG(){
+  const W=360,H=180,L=40,R=12,T=16,B=36,iw=W-L-R,ih=H-T-B;
+  let s='<svg viewBox="0 0 '+W+' '+H+'" class="chart-svg">';
+  for(let i=0;i<=4;i++){
+    const y=T+ih*i/4;
+    s+='<line x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" stroke="'+AX+'" stroke-width="1"/>';
+  }
+  s+='<line x1="'+L+'" y1="'+(T+ih)+'" x2="'+(W-R)+'" y2="'+(T+ih)+'" stroke="'+T2+'" stroke-width="1"/>';
+  ['T+1','T+3','T+5'].forEach((lb,i)=>{
+    s+='<text x="'+(L+iw*(i+0.5)/3)+'" y="'+(H-12)+'" text-anchor="middle" fill="'+TX+'" font-size="10">'+lb+'</text>';
+  });
+  s+='<text x="'+(W/2)+'" y="'+(T+ih/2-2)+'" text-anchor="middle" fill="'+TX+'" font-size="13" font-family="Georgia,serif">n = 0 · 待回填</text>';
+  s+='<text x="'+(W/2)+'" y="'+(T+ih/2+18)+'" text-anchor="middle" fill="'+TX+'" font-size="10">首日未到期，收益不可计算</text>';
+  return s+'</svg>';
+}
+function chartCard(num,title,svg,n,q,flag){
+  return '<div class="panel">'+
+    '<div class="chart-head"><div class="chart-title"><span class="cn">'+num+'</span>'+title+'</div><span class="chart-n">n = <b>'+n+'</b></span></div>'+
+    '<div class="chart-body">'+svg+'</div>'+
+    '<div class="chart-q"><b>回答什么问题：</b>'+q+(flag?'<span class="chart-flag">['+flag+']</span>':'')+'</div>'+
+  '</div>';
+}
+const charts=[
+  chartCard('①','收盘涨跌家数',
+    barSVG([{value:5,label:'上涨',color:UP},{value:5,label:'下跌',color:DOWN}],{max:6,fmtv:v=>v+' 只'}),
+    '10','(',')'),
+  chartCard('②','盘中→收盘漂移分布',
+    barSVG([{value:5,label:'−3~−2'},{value:2,label:'−2~−1'},{value:3,label:'−1~0'}],{max:6,fmtv:v=>v+' 只',color:DOWN}),
+    '10','早盘选中的股票，到收盘普遍回吐多少？漂移是否系统性为负（10 只全为负，均值 −1.67pct）。',''),
+  chartCard('③','主力净流入 vs 流出',
+    divergeSVG([{value:3408,label:'华盛昌'},{value:2520,label:'浙江荣泰'},{value:-12,label:'瑞斯康达'},{value:-5596,label:'领先股份'},{value:-19192,label:'超声电子'}]),
+    '10','哪些票有主力资金承接、哪些在净流出？资金面能否解释当日强弱（合计 −48670 万）。',''),
+  chartCard('④','换手率横排对比',
+    hbarSVG([{label:'超声电子',value:20.62},{label:'剑桥科技',value:10.40},{label:'大为股份',value:10.10},{label:'瑞斯康达',value:8.93},{label:'宁波华翔',value:7.88},{label:'浙江荣泰',value:7.04}]),
+    '10','哪几只交投最活跃？高换手是机会还是风险，需要结合漂移一起看。',''),
+  chartCard('⑤','资金 vs 漂移散点',
+    scatterSVG([{x:2520,y:-2.61},{x:3408,y:-0.48},{x:-1640,y:-0.35},{x:-5596,y:-2.43},{x:-9475,y:-2.78},{x:-10668,y:-2.37},{x:-19192,y:-2.30},{x:-4849,y:-1.38}]),
+    '8','主力净流入的股票，盘中→收盘漂移是否更小？验证资金面信号的预测力（8 只净流出样本）。',''),
+  chartCard('⑥','T+N 平均收益趋势',
+    emptySVG(), '0','随着持有时间拉长，平均收益是扩大还是回吐？首日 T+1/3/5 均未到期，待回填后自动计算。','示例占位')
+];
+// 修正第 1 图问题文案（避免括号占位）
+charts[0]=chartCard('①','收盘涨跌家数',
+  barSVG([{value:5,label:'上涨',color:UP},{value:5,label:'下跌',color:DOWN}],{max:6,fmtv:v=>v+' 只'}),
+  '10','这个批次收盘是普涨还是分化？首日收盘 5 涨 5 跌，而 10:06 时为 8 涨 2 跌。','');
+document.getElementById('chartsGrid').innerHTML=charts.join('');
+
+/* ==================== 初始化 ==================== */
+renderEntry();
+renderPanel();
+</script>
+</body>
+</html>

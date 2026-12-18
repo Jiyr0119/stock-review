@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- SEC-01：仅允许同源脚本/样式，阻断远程 CDN 供应链攻击与内联脚本注入 -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net https://dem.rumt-zh.com; object-src 'none'; base-uri 'self'" />
+  <title>每日选股复盘</title>
+  <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+
+  <!--
+    浅色中性底 + 蓝色主色（Ant Design 配色节奏）；涨=红(--up)，跌=绿(--down)。
+  -->
+  <style>
+    :root {
+      --up: #d93025;        /* 涨：红 */
+      --down: #1eaa4d;      /* 跌：绿 */
+      --flat: #8c8c8c;      /* 平：灰 */
+      --bg: #f5f6f8;
+      --panel: #ffffff;
+      --text: #1f2329;
+      --muted: #8a9099;
+      --border: #e5e6eb;
+      --accent: #1677ff;
+      --radius: 8px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.5;
+    }
+    .app-header {
+      padding: 14px 20px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    .app-header h1 { margin: 0; font-size: 18px; }
+    .app-nav {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      padding: 8px 12px 0;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      flex: 0 0 auto;
+      padding: 10px 16px;
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: none;
+      color: var(--muted);
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .tab-btn[aria-selected="true"] {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    main { padding: 16px 20px; }
+    .view { display: none; }
+    .view.is-active { display: block; }
+    .app-footer {
+      padding: 12px 20px;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+    /* 合规免责声明：浅色提示条，蓝色主色强调 */
+    .footer-ledger {
+      font-family: "Songti SC", "STSong", Georgia, serif;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+    .disclaimer {
+      max-width: 940px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      border: 1px solid var(--line, #f0f0f0);
+      border-left: 2px solid var(--brass, #1677ff);
+      background: var(--brass-dim, rgba(22,119,255,.08));
+      color: var(--ink-2, #595959);
+      text-align: left;
+      line-height: 1.8;
+      letter-spacing: 0;
+      font-size: 11px;
+    }
+    .disclaimer-label {
+      display: inline-block;
+      margin-right: 10px;
+      padding: 0 6px;
+      border: 1px solid var(--brass, #1677ff);
+      color: var(--brass, #1677ff);
+      font-family: "SF Mono", Menlo, Consolas, monospace;
+      font-size: 10px;
+      letter-spacing: 2px;
+    }
+    /* 数据版本 / 同步徽章（#sync-badge，文案与 data-state 由 main.js 的 renderSyncBadge 维护）
+       细边框、无阴影、等宽小字；--line/--brass 等变量由 main.js 注入，
+       这里的兜底值只用于首屏样式注入前或注入失败时，避免徽章裸奔 */
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      align-self: center;
+      padding: 2px 8px;
+      border: 1px solid var(--line, #f0f0f0);
+      border-radius: 6px;
+      box-shadow: none;
+      background: transparent;
+      color: var(--ink-3, #8c8c8c);
+      font-family: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.5;
+      letter-spacing: .4px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      transition: color .2s ease, border-color .2s ease, background .2s ease;
+    }
+    .sync-badge::before {
+      content: "";
+      flex: 0 0 auto;
+      width: 5px;
+      height: 5px;
+      background: currentColor;
+    }
+    /* loading：首次拉取中，弱化显示，不抢报头注意力 */
+    .sync-badge[data-state="loading"] {
+      color: var(--ink-3, #8c8c8c);
+      opacity: .8;
+    }
+    /* ok：已连上云端数据源，蓝色表明「数据可核对」 */
+    .sync-badge[data-state="ok"] {
+      color: var(--brass, #1677ff);
+      border-color: rgba(22,119,255,.35);
+    }
+    /* warn：拉取失败回退本地数据；用暖橙提示但不刺眼，失败原因放在 title 里 */
+    .sync-badge[data-state="warn"] {
+      color: var(--warn, #fa8c16);
+      background: var(--warn-bg, #fff7e6);
+      border-color: var(--warn-border, #ffd591);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sync-badge { transition: none; }
+    }
+    .up { color: var(--up); }
+    .down { color: var(--down); }
+    @media (max-width: 768px) {
+      .app-nav { padding: 6px 8px 0; }
+      main { padding: 12px; }
+      .tab-btn { padding: 10px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">SR</span>
+      <span class="brand-name">每日选股复盘</span>
+      <span class="brand-en">Stock Review</span>
+      <span class="brand-date">交易日复盘 · 数据自动同步</span>
+      <!-- 数据版本 / 同步状态：初始为 loading，由 main.js 按 syncPicks 结果切到 ok / warn -->
+      <span id="sync-badge" class="sync-badge" data-state="loading" role="status" aria-live="polite">数据同步中…</span>
+    </div>
+    <!-- 账号区：由 main.js 按会话/角色渲染（登录按钮 / 已登录信息 + 退出） -->
+    <div id="auth-area" class="auth-area"></div>
+  </header>
+
+  <!-- 主视图 Tab：与 src/main.js 的视图注册表一一对应。
+       顺序按「先看数据、后做录入」：线上流程为 WB 发截图 + MCP 取数，录入只作兜底，故放到末位。 -->
+  <nav class="app-nav" role="tablist" aria-label="主视图">
+    <button class="tab-btn" role="tab" data-tab="dashboard" aria-selected="true"  aria-controls="view-dashboard">统计看板</button>
+    <button class="tab-btn" role="tab" data-tab="review"    aria-selected="false" aria-controls="view-review">当日复盘</button>
+    <button class="tab-btn" role="tab" data-tab="history"   aria-selected="false" aria-controls="view-history">历史查询</button>
+    <button class="tab-btn" role="tab" data-tab="heatmap"   aria-selected="false" aria-controls="view-heatmap">月历热力</button>
+    <button class="tab-btn" role="tab" data-tab="matrix"    aria-selected="false" aria-controls="view-matrix">T+5 矩阵</button>
+    <button class="tab-btn" role="tab" data-tab="backfill"  aria-selected="false" aria-controls="view-backfill">T+5 回填</button>
+    <button class="tab-btn" role="tab" data-tab="entry"     aria-selected="false" aria-controls="view-entry">每日录入</button>
+    <!-- 管理：仅管理员登录后由 main.js 去掉 hidden -->
+    <button class="tab-btn" role="tab" data-tab="admin" aria-selected="false" aria-controls="view-admin" hidden>管理</button>
+  </nav>
+
+  <main>
+    <!-- ① 统计看板：ECharts 六图容器，每图一个 div，供 charts/dashboard.js 初始化（默认首屏） -->
+    <section id="view-dashboard" class="view is-active" data-view="dashboard" role="tabpanel">
+    </section>
+
+    <!-- ② 当日复盘：30 秒结论 + 做对/做错/下次规则 -->
+    <section id="view-review" class="view" data-view="review" role="tabpanel">
+    </section>
+
+    <!-- ③ 历史查询：日复盘列表 / 按月/标签筛选 -->
+    <section id="view-history" class="view" data-view="history" role="tabpanel">
+    </section>
+
+    <!-- ④ 月历热力图：每格=当日平均漂移，点击查看当日复盘 -->
+    <section id="view-heatmap" class="view" data-view="heatmap" role="tabpanel"></section>
+
+    <!-- ⑤ T+5 矩阵：行为选股批次，仅 T+5 一列（filled 即归档、停止跟踪） -->
+    <section id="view-matrix" class="view" data-view="matrix" role="tabpanel"></section>
+
+    <!-- ⑥ T+5 回填：到期橙角标 + 三色状态徽章 + 一键回填 -->
+    <section id="view-backfill" class="view" data-view="backfill" role="tabpanel">
+    </section>
+
+    <!-- ⑦ 每日录入：新流程为 WB 发截图 + MCP 取数，此页仅作本地手动兜底，故放末位 -->
+    <section id="view-entry" class="view" data-view="entry" role="tabpanel">
+    </section>
+
+    <!-- ⑧ 管理：仅管理员可见，写入由数据库 RLS 兜底 -->
+    <section id="view-admin" class="view" data-view="admin" role="tabpanel"></section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="footer-ledger">数据存于云端 · 个人投资复盘记录工具 · 只读共享</div>
+    <div class="disclaimer">
+      <span class="disclaimer-label">免责声明</span>
+      <span>本工具仅记录用户个人决策，不构成证券投资咨询或任何买卖建议；与腾讯、交易所及任何持牌投顾均无合作关系；市场有风险，投资需谨慎。所有数据由用户自行录入，软件仅作客观计算与展示，不对数据真实性作保证；历史记录与统计结果不代表未来表现，不构成任何收益承诺。任何投资决策应由用户独立作出并自行承担后果，必要时请咨询持牌专业机构。</span>
+    </div>
+  </footer>
+
+  <!--
+    ECharts 已本地化至 ./vendor/echarts.min.js（SEC-01）。
+    由 views/dashboard.js 以同源 + SRI 动态加载，无远程 CDN 兜底；加载失败自动降级为文本视图。
+    部署到公开站点时只发布代码，用户数据不随静态文件外泄。
+  -->
+
+  <!-- WorkBuddy Cloud SDK（CDN IIFE）：暴露全局 WorkBuddyCloud，必须在入口模块之前加载 -->
+  <script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+
+  <!-- 入口模块：已接线（ECharts 由 dashboard.js 从本地 vendor 动态加载，失败自动降级） -->
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

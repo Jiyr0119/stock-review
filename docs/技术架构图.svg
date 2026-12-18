@@ -1,0 +1,229 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1150" width="1200" height="1150" role="img" aria-label="每日选股复盘技术架构图">
+  <title>每日选股复盘 · 技术架构图</title>
+  <desc>阶段A本地MVP到阶段B云端演进的分层架构：表现层、数据访问层、存储层（8张表）、外部能力层，含数据回流箭头与数据流闭环。</desc>
+  <defs>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .title{font-size:22px;font-weight:700;fill:#f2f6fd}
+      .subtitle{font-size:12.5px;fill:#9db1d0}
+      .legend{font-size:11.5px;fill:#c4d3ea}
+      .band{fill:#0f1a2e;stroke:#243354;stroke-width:1}
+      .rail{fill:#16233c;stroke:#2f4470;stroke-width:1}
+      .railt{font-size:14px;font-weight:600;fill:#e7eefa}
+      .rails{font-size:11px;fill:#8fa5c8}
+      .node{fill:#14213a;stroke:#39507d;stroke-width:1.2}
+      .na{fill:#122845;stroke:#3b82f6;stroke-width:1.6}
+      .nb{fill:#241a40;stroke:#a855f7;stroke-width:1.6;stroke-dasharray:7 4}
+      .ng{fill:#102e28;stroke:#10b981;stroke-width:1.2}
+      .nr{fill:#361b1e;stroke:#ef4444;stroke-width:1.2}
+      .hub{fill:#173a63;stroke:#5aa2ff;stroke-width:1.8}
+      .tbl{fill:#152741;stroke:#35507e;stroke-width:1.1}
+      .nt{font-size:13px;font-weight:600;fill:#f2f6fd}
+      .rt{font-size:13px;font-weight:600;fill:#ffb4b4}
+      .nb1{font-size:11.5px;fill:#c9d8ef}
+      .nb2{font-size:11px;fill:#95aacb}
+      .tt{font-size:11.5px;font-weight:600;fill:#e8f0fc}
+      .tc{font-size:11px;fill:#9fb3d2}
+      .al{font-size:11px;fill:#9fb3d2}
+      .alA{font-size:11px;fill:#8ec2ff}
+      .alB{font-size:11px;fill:#c9a3ff}
+      .ta{font-size:13px;font-weight:600;fill:#8ec2ff}
+      .tb{font-size:13px;font-weight:600;fill:#c9a3ff}
+      .chip{fill:#1d2c49;stroke:#3a4d76;stroke-width:1}
+      .chipT{font-size:12px;fill:#dce7f8}
+      .flow{fill:none;stroke:#7f9bc9;stroke-width:1.6;marker-end:url(#arw)}
+      .flowA{fill:none;stroke:#3b82f6;stroke-width:1.7;marker-end:url(#arwA)}
+      .flowB{fill:none;stroke:#a855f7;stroke-width:1.7;marker-end:url(#arwB)}
+      .elbow{fill:none;stroke:#45629a;stroke-width:1.4;marker-end:url(#arw)}
+      .bus{fill:none;stroke:#7f9bc9;stroke-width:1.4}
+    </style>
+    <marker id="arw" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#7f9bc9"/></marker>
+    <marker id="arwA" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#3b82f6"/></marker>
+    <marker id="arwB" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#a855f7"/></marker>
+  </defs>
+
+  <rect x="0" y="0" width="1200" height="1150" fill="#0b1220"/>
+
+  <!-- 标题与图例 -->
+  <text class="title" x="40" y="46">每日选股复盘 · 技术架构图</text>
+  <text class="subtitle" x="40" y="72">阶段A 本地 MVP → 阶段B 云端演进 ｜ 分层：表现层 / 数据访问层 / 存储层 / 外部能力层</text>
+  <rect x="700" y="28" width="18" height="14" rx="2" fill="#122845" stroke="#3b82f6" stroke-width="1.6"/>
+  <text class="legend" x="726" y="41">阶段A 本地</text>
+  <rect x="826" y="28" width="18" height="14" rx="2" fill="#241a40" stroke="#a855f7" stroke-width="1.6" stroke-dasharray="5 3"/>
+  <text class="legend" x="852" y="41">阶段B 云端</text>
+  <line x1="972" y1="35" x2="1002" y2="35" class="flow"/>
+  <text class="legend" x="1008" y="41">数据流向</text>
+
+  <!-- ===== ① 表现层 ===== -->
+  <rect class="band" x="40" y="100" width="1120" height="108" rx="10"/>
+  <rect class="rail" x="52" y="110" width="118" height="88" rx="8"/>
+  <text class="railt" x="111" y="148" text-anchor="middle">表现层</text>
+  <text class="rails" x="111" y="168" text-anchor="middle">Presentation</text>
+  <rect class="node" x="185" y="112" width="975" height="84" rx="8"/>
+  <text class="nt" x="200" y="133">单页应用 SPA（原生 HTML + ES Module + ECharts 本地引入）· 离线可用 · 手机适配回填</text>
+  <rect class="chip" x="200" y="148" width="175" height="36" rx="6"/><text class="chipT" x="287" y="171" text-anchor="middle">① 每日录入</text>
+  <rect class="chip" x="390" y="148" width="175" height="36" rx="6"/><text class="chipT" x="477" y="171" text-anchor="middle">② 当日复盘</text>
+  <rect class="chip" x="580" y="148" width="175" height="36" rx="6"/><text class="chipT" x="667" y="171" text-anchor="middle">③ T+N 回填</text>
+  <rect class="chip" x="770" y="148" width="175" height="36" rx="6"/><text class="chipT" x="857" y="171" text-anchor="middle">④ 历史查询</text>
+  <rect class="chip" x="960" y="148" width="175" height="36" rx="6"/><text class="chipT" x="1047" y="171" text-anchor="middle">⑤ 统计看板</text>
+
+  <!-- 表现层 → 数据访问层 -->
+  <path class="flow" d="M 600,196 L 600,228"/>
+  <text class="al" x="612" y="216">统一接口调用（UI 只读派生字段）</text>
+
+  <!-- ===== ② 数据访问层 ===== -->
+  <rect class="band" x="40" y="218" width="1120" height="108" rx="10"/>
+  <rect class="rail" x="52" y="228" width="118" height="88" rx="8"/>
+  <text class="railt" x="111" y="266" text-anchor="middle">数据访问层</text>
+  <text class="rails" x="111" y="286" text-anchor="middle">DataRepository</text>
+  <rect class="node" x="185" y="230" width="975" height="84" rx="8"/>
+  <text class="nt" x="200" y="251">DataRepository adapter —— 统一接口 · 派生字段唯一事实源（阶段A/B 同接口换实现，UI 零改动）</text>
+  <text class="nb1" x="200" y="275">createPick · saveReview · upsertDailyQuotes · backfillTN · getStats · listTracks · getTradingCalendar · CSV 导入导出</text>
+  <text class="nb2" x="200" y="299">预留 user_id / updated_at / sync_status（阶段A user_id=local）；代码按字符串保留前导零，价格与收益两位小数</text>
+
+  <!-- 数据访问层 → 存储层 A / B -->
+  <path class="flowA" d="M 420,314 L 420,346"/>
+  <text class="al" x="430" y="334">本地实现</text>
+  <path class="flowB" d="M 925,314 L 925,346"/>
+  <text class="al" x="935" y="334">云端实现</text>
+
+  <!-- ===== ③ 存储层（阶段A / 阶段B） ===== -->
+  <rect class="band" x="40" y="336" width="1120" height="170" rx="10"/>
+  <rect class="rail" x="52" y="346" width="118" height="150" rx="8"/>
+  <text class="railt" x="111" y="414" text-anchor="middle">存储层</text>
+  <text class="rails" x="111" y="434" text-anchor="middle">Storage</text>
+
+  <rect class="na" x="185" y="348" width="470" height="146" rx="8"/>
+  <text class="ta" x="203" y="372">阶段A · 本地存储（实线）</text>
+  <text class="nb1" x="203" y="398">localStorage —— 结构化记录（8 表等价结构）</text>
+  <text class="nb1" x="203" y="424">IndexedDB —— 截图 Blob 附件（localStorage 装 Blob 会超限）</text>
+  <text class="nb1" x="203" y="450">CSV 双向导入导出 —— 严格对齐 19 列表头，原样存档</text>
+  <text class="nb2" x="203" y="476">派生字段由 adapter 计算；全程离线，数据不出本机</text>
+
+  <rect class="nb" x="690" y="348" width="470" height="146" rx="8"/>
+  <text class="tb" x="708" y="372">阶段B · 云端存储（虚线）</text>
+  <text class="nb1" x="708" y="398">cloud-service 云 DB —— 同 8 表逻辑模型，自动备份 + 每周 CSV 导出</text>
+  <text class="nb1" x="708" y="424">Cloud Auth + RLS —— 按 user_id 严格隔离，禁止公开裸奔云库</text>
+  <text class="nb1" x="708" y="450">文件存储 —— 截图附件上云；跨设备可用</text>
+  <text class="nb2" x="708" y="476">阶段B 才启用认证；先上公开裸库再补登录是禁止项</text>
+
+  <!-- ===== ④ 数据模型：8 张表 ===== -->
+  <rect class="band" x="40" y="516" width="1120" height="240" rx="10"/>
+  <rect class="rail" x="52" y="526" width="118" height="220" rx="8"/>
+  <text class="railt" x="111" y="624" text-anchor="middle">数据模型</text>
+  <text class="rails" x="111" y="644" text-anchor="middle">8 张表</text>
+  <text class="nb2" x="200" y="545">存储层的逻辑数据模型（阶段A 浏览器等价结构 / 阶段B 云 DB 同构）· 派生列 GENERATED · 收益基准 = 入选价 pick_price · 唯一键幂等</text>
+
+  <rect class="tbl" x="200" y="566" width="180" height="54" rx="6"/>
+  <text class="tt" x="290" y="586" text-anchor="middle">trading_calendar</text>
+  <text class="tc" x="290" y="603" text-anchor="middle">交易日历 · 交易日连续编号</text>
+
+  <rect class="hub" x="510" y="566" width="180" height="54" rx="6"/>
+  <text class="tt" x="600" y="586" text-anchor="middle">pick（核心表）</text>
+  <text class="tc" x="600" y="603" text-anchor="middle">主观客观同表 · 唯一键防重</text>
+
+  <rect class="tbl" x="735" y="566" width="180" height="54" rx="6"/>
+  <text class="tt" x="825" y="586" text-anchor="middle">pick_tag</text>
+  <text class="tc" x="825" y="603" text-anchor="middle">多选关联 · 1:N</text>
+
+  <rect class="tbl" x="960" y="566" width="180" height="54" rx="6"/>
+  <text class="tt" x="1050" y="586" text-anchor="middle">signal_tag</text>
+  <text class="tc" x="1050" y="603" text-anchor="middle">标签字典 · 支持 GROUP BY</text>
+
+  <path class="flow" d="M 380,593 L 507,593"/>
+  <text class="al" x="444" y="585" text-anchor="middle">交易日定位</text>
+  <path class="flow" d="M 690,593 L 732,593"/>
+  <text class="al" x="711" y="585" text-anchor="middle">1:N</text>
+  <path class="flow" d="M 915,593 L 957,593"/>
+  <text class="al" x="936" y="585" text-anchor="middle">N:1</text>
+
+  <path class="bus" d="M 600,620 L 600,690"/>
+  <path class="bus" d="M 290,690 L 1010,690"/>
+  <text class="al" x="610" y="684">1:N / 1:1 关联（pick → 子表）</text>
+  <path class="flow" d="M 290,690 L 290,704"/>
+  <path class="flow" d="M 530,690 L 530,704"/>
+  <path class="flow" d="M 770,690 L 770,704"/>
+  <path class="flow" d="M 1010,690 L 1010,704"/>
+
+  <rect class="tbl" x="200" y="706" width="180" height="40" rx="6"/>
+  <text class="tt" x="290" y="723" text-anchor="middle">tn_performance</text>
+  <text class="tc" x="290" y="738" text-anchor="middle">T+1/3/5 · 唯一键幂等</text>
+  <rect class="tbl" x="440" y="706" width="180" height="40" rx="6"/>
+  <text class="tt" x="530" y="723" text-anchor="middle">pick_metrics</text>
+  <text class="tc" x="530" y="738" text-anchor="middle">派生指标 · 胜率/资金分组</text>
+  <rect class="tbl" x="680" y="706" width="180" height="40" rx="6"/>
+  <text class="tt" x="770" y="723" text-anchor="middle">daily_review</text>
+  <text class="tc" x="770" y="738" text-anchor="middle">复盘正文 · 30 秒结论</text>
+  <rect class="tbl" x="920" y="706" width="180" height="40" rx="6"/>
+  <text class="tt" x="1010" y="723" text-anchor="middle">field_audit</text>
+  <text class="tc" x="1010" y="738" text-anchor="middle">append-only 修改留痕</text>
+
+  <!-- ===== ⑤ 外部能力层 ===== -->
+  <rect class="band" x="40" y="766" width="1120" height="120" rx="10"/>
+  <rect class="rail" x="52" y="776" width="118" height="100" rx="8"/>
+  <text class="railt" x="111" y="819" text-anchor="middle">外部能力层</text>
+  <text class="rails" x="111" y="839" text-anchor="middle">External</text>
+  <text class="alA" x="205" y="784">阶段A · 本地数据入口（正式兜底）</text>
+  <text class="alB" x="690" y="784">阶段B · 自动化取数入口</text>
+
+  <!-- 外部能力回流到存储层（左侧 A / 右侧 B 绕行） -->
+  <path class="elbow" d="M 420,790 L 420,778 L 177,778 L 177,420 L 185,420"/>
+  <path class="elbow" d="M 925,790 L 925,778 L 1172,778 L 1172,420 L 1160,420"/>
+
+  <rect class="na" x="185" y="790" width="470" height="84" rx="8"/>
+  <text class="nb1" x="203" y="813">手动粘贴代码/价格 → 生成 10 行骨架 → 表格内联编辑（正式兜底入口）</text>
+  <text class="nb1" x="203" y="838">CSV 导入导出：宽转长，1 行 → 1 pick + 3 tn_performance + 1 pick_metrics</text>
+  <text class="nb2" x="203" y="863">占位串 → NULL + 状态枚举；ON CONFLICT DO NOTHING 幂等，原 CSV 原样存档</text>
+
+  <rect class="nb" x="690" y="790" width="470" height="84" rx="8"/>
+  <text class="nb1" x="708" y="813">WorkBuddy 定时任务 → westock-mcp（唯一已授权行情源，独立网页调不到）</text>
+  <text class="nb1" x="708" y="838">写云 DB：收盘价 / 资金 / 量能 / T+N，按 quote_date 幂等回填</text>
+  <text class="nb2" x="708" y="863">取不到标记「待补充」，绝不编造；手动 / CSV 永远是法定兜底</text>
+
+  <!-- ===== ⑥ 数据流闭环 ===== -->
+  <rect class="band" x="40" y="896" width="1120" height="104" rx="10"/>
+  <rect class="rail" x="52" y="906" width="118" height="84" rx="8"/>
+  <text class="railt" x="111" y="941" text-anchor="middle">数据流闭环</text>
+  <text class="rails" x="111" y="961" text-anchor="middle">Data Flow</text>
+
+  <text class="al" x="366" y="912" text-anchor="middle">解析</text>
+  <text class="al" x="570" y="912" text-anchor="middle">落库</text>
+  <text class="al" x="774" y="912" text-anchor="middle">回填</text>
+  <text class="al" x="978" y="912" text-anchor="middle">聚合</text>
+  <path class="flow" d="M 345,944 L 387,944"/>
+  <path class="flow" d="M 549,944 L 591,944"/>
+  <path class="flow" d="M 753,944 L 795,944"/>
+  <path class="flow" d="M 957,944 L 999,944"/>
+
+  <rect class="ng" x="185" y="920" width="160" height="48" rx="6"/>
+  <text class="tt" x="265" y="941" text-anchor="middle">早盘截图</text>
+  <text class="tc" x="265" y="958" text-anchor="middle">OCR / 手工预填</text>
+  <rect class="ng" x="389" y="920" width="160" height="48" rx="6"/>
+  <text class="tt" x="469" y="941" text-anchor="middle">录入</text>
+  <text class="tc" x="469" y="958" text-anchor="middle">粘贴＋标签＋卖点</text>
+  <rect class="ng" x="593" y="920" width="160" height="48" rx="6"/>
+  <text class="tt" x="673" y="941" text-anchor="middle">收盘取数</text>
+  <text class="tc" x="673" y="958" text-anchor="middle">CSV / 自动幂等</text>
+  <rect class="ng" x="797" y="920" width="160" height="48" rx="6"/>
+  <text class="tt" x="877" y="941" text-anchor="middle">T+N 回填</text>
+  <text class="tc" x="877" y="958" text-anchor="middle">按交易日到期回填</text>
+  <rect class="ng" x="1001" y="920" width="160" height="48" rx="6"/>
+  <text class="tt" x="1081" y="941" text-anchor="middle">周末汇总</text>
+  <text class="tc" x="1081" y="958" text-anchor="middle">分组胜率 + 标签胜率</text>
+
+  <!-- ===== ⑦ 部署与合规 ===== -->
+  <rect class="band" x="40" y="1010" width="1120" height="100" rx="10"/>
+  <rect class="rail" x="52" y="1020" width="118" height="80" rx="8"/>
+  <text class="railt" x="111" y="1053" text-anchor="middle">部署与合规</text>
+  <text class="rails" x="111" y="1073" text-anchor="middle">OPS</text>
+  <rect class="node" x="185" y="1022" width="560" height="76" rx="8"/>
+  <text class="nt" x="203" y="1046">部署：WorkBuddy 静态 sites 发布</text>
+  <text class="nb1" x="203" y="1070">阶段A 纯静态 + 浏览器存储 ¥0 · 阶段B 静态 + 云 DB + 登录 · 明确不选自建后端</text>
+  <text class="nb2" x="203" y="1090">更新：文件落盘 → 覆盖部署，链接不变；回滚 = 恢复旧版重新部署</text>
+  <rect class="nr" x="765" y="1022" width="395" height="76" rx="8"/>
+  <text class="rt" x="783" y="1046">隐私红线</text>
+  <text class="nb1" x="783" y="1070">严禁把含个股 / 买卖点的 CSV 烤进公开静态页</text>
+  <text class="nb2" x="783" y="1090">上云必须同时启用 Cloud Auth + RLS；用默认链接不自定义域名</text>
+
+  <text class="al" x="40" y="1138">关键约束：派生列 GENERATED · 幂等键 · 收益基准 = 入选价 pick_price · retroactive 记录默认排除统计 ｜ 个人复盘工具，不构成投资建议</text>
+</svg>

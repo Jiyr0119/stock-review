@@ -1,0 +1,284 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 2080" width="1280" height="2080" role="img" aria-label="每日选股复盘用户流程图：从早盘选股到周末复盘">
+  <title>每日选股复盘 · 用户流程图</title>
+  <desc>泳道式流程图，左侧为时间阶段，主流程用颜色标签区分用户操作与系统自动，含两个决策点：理由标签与卖点是否齐全、是否已到T+N到期日。</desc>
+  <defs>
+    <style>
+      text { font-family: "PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC",sans-serif; }
+      .title { fill:#e8eefc; font-size:28px; font-weight:700; }
+      .subtitle { fill:#93a4c3; font-size:14px; }
+      .legend { fill:#c7d3e8; font-size:12px; }
+      .colhead { fill:#8fa2c2; font-size:12px; font-weight:600; }
+      .phasename { fill:#dbe6fb; font-size:12px; font-weight:600; }
+      .phasetime { fill:#7f92b3; font-size:11px; }
+      .num { fill:#dbe6fb; font-size:14px; font-weight:700; }
+      .ntitle { font-size:15px; font-weight:600; }
+      .nsub { font-size:12px; }
+      .tagtext { fill:#ffffff; font-size:11px; font-weight:600; }
+      .dec { fill:#fde68a; font-size:14px; font-weight:600; }
+      .branch { fill:#fbbf24; font-size:12px; font-weight:600; }
+      .looptext { fill:#c9a227; font-size:11px; }
+      .foot { fill:#6f819f; font-size:11px; }
+
+      .band { fill:#131c30; stroke:#1e2b45; stroke-width:1; }
+      .bandalt { fill:#101827; stroke:#1e2b45; stroke-width:1; }
+      .rail { fill:none; stroke:#2a3a5c; stroke-width:2; stroke-dasharray:4 5; }
+      .circ { fill:#233252; stroke:#4f6ea8; stroke-width:1.5; }
+
+      .body.user { fill:#16264a; stroke:#3b82f6; stroke-width:1.5; }
+      .body.sys  { fill:#0e3334; stroke:#14b8a6; stroke-width:1.5; }
+      .body.block{ fill:#3a1620; stroke:#ef4444; stroke-width:1.5; }
+      .body.neutral { fill:#1c2436; stroke:#64748b; stroke-width:1.5; }
+      .bar.user { fill:#3b82f6; }
+      .bar.sys { fill:#14b8a6; }
+      .bar.block { fill:#ef4444; }
+      .bar.neutral { fill:#64748b; }
+      .tag.user { fill:#3b82f6; }
+      .tag.sys { fill:#14b8a6; }
+      .tag.block { fill:#ef4444; }
+      .tag.neutral { fill:#64748b; }
+      .ntitle.user { fill:#dbe9ff; }
+      .nsub.user { fill:#9fb6d8; }
+      .ntitle.sys { fill:#d6fffa; }
+      .nsub.sys { fill:#8fc9c2; }
+      .ntitle.block { fill:#ffd9df; }
+      .nsub.block { fill:#e3a1ad; }
+      .ntitle.neutral { fill:#d7e0ef; }
+      .nsub.neutral { fill:#93a4bd; }
+
+      .flow { fill:none; stroke:#5b6b85; stroke-width:1.8; marker-end:url(#arrow); }
+      .flowdash { fill:none; stroke:#c9a227; stroke-width:1.8; stroke-dasharray:6 5; marker-end:url(#arrowD); }
+      .diamond { fill:#3a2c0e; stroke:#f59e0b; stroke-width:2; }
+    </style>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#5b6b85"/>
+    </marker>
+    <marker id="arrowD" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#c9a227"/>
+    </marker>
+  </defs>
+
+  <!-- 背景 -->
+  <rect x="0" y="0" width="1280" height="2080" fill="#0b1120"/>
+
+  <!-- 标题 -->
+  <text class="title" x="40" y="54">每日选股复盘 · 用户流程图</text>
+  <text class="subtitle" x="40" y="84">从早盘选股到周末复盘 —— 每步标明「用户做什么 / 系统做什么」，决策点以菱形呈现</text>
+
+  <!-- 图例 -->
+  <rect x="40" y="112" width="14" height="14" rx="3" fill="#3b82f6"/><text class="legend" x="60" y="124">用户操作</text>
+  <rect x="160" y="112" width="14" height="14" rx="3" fill="#14b8a6"/><text class="legend" x="180" y="124">系统自动</text>
+  <polygon points="290,112 297,119 290,126 283,119" fill="#3a2c0e" stroke="#f59e0b" stroke-width="1.5"/><text class="legend" x="305" y="124">决策点</text>
+  <rect x="380" y="112" width="14" height="14" rx="3" fill="#ef4444"/><text class="legend" x="400" y="124">阻断（禁止保存）</text>
+  <rect x="540" y="112" width="14" height="14" rx="3" fill="#64748b"/><text class="legend" x="560" y="124">未到期 / 留空</text>
+  <line x1="670" y1="119" x2="700" y2="119" stroke="#c9a227" stroke-width="2" stroke-dasharray="6 5"/><text class="legend" x="708" y="124">回流 / 闭环</text>
+
+  <!-- 表头 -->
+  <rect x="180" y="152" width="1070" height="36" rx="6" fill="#182239" stroke="#243354"/>
+  <text class="colhead" x="92" y="175">阶段 / 时间</text>
+  <text class="colhead" x="270" y="175">主流程（节点左上标签区分「用户 / 系统」；纵向为时间顺序）</text>
+
+  <!-- 时间轴 -->
+  <line class="rail" x1="64" y1="240" x2="64" y2="1931"/>
+
+  <!-- ========== P1 早盘选股 ========== -->
+  <rect class="band" x="180" y="200" width="1070" height="560" rx="10"/>
+  <circle class="circ" cx="64" cy="240" r="18"/><text class="num" x="64" y="245" text-anchor="middle">1</text>
+  <text class="phasename" x="92" y="235">早盘选股</text>
+  <text class="phasetime" x="92" y="251">9:30–10:10</text>
+  <text class="phasetime" x="92" y="267">截图 + 录入</text>
+
+  <!-- N1 用户 截图 -->
+  <g><rect class="body user" x="270" y="216" width="740" height="50" rx="10"/><rect class="bar user" x="270" y="216" width="6" height="50" rx="3"/>
+    <rect class="tag user" x="288" y="231" width="34" height="20" rx="5"/><text class="tagtext" x="305" y="245" text-anchor="middle">用户</text>
+    <text class="ntitle user" x="340" y="238">截图记录入选时点与现价</text>
+    <text class="nsub user" x="340" y="257">截图存为附件留痕，不必打字；盘中价单独标注时点</text></g>
+
+  <!-- N2 用户 批量粘贴 -->
+  <g><rect class="body user" x="270" y="278" width="740" height="50" rx="10"/><rect class="bar user" x="270" y="278" width="6" height="50" rx="3"/>
+    <rect class="tag user" x="288" y="293" width="34" height="20" rx="5"/><text class="tagtext" x="305" y="307" text-anchor="middle">用户</text>
+    <text class="ntitle user" x="340" y="300">批量粘贴股票代码 → 一次生成 N 行骨架</text>
+    <text class="nsub user" x="340" y="319">同日去重、6 位代码校验（保留前导零）</text></g>
+
+  <!-- N3 系统 解析预填 -->
+  <g><rect class="body sys" x="270" y="340" width="740" height="56" rx="10"/><rect class="bar sys" x="270" y="340" width="6" height="56" rx="3"/>
+    <rect class="tag sys" x="288" y="358" width="34" height="20" rx="5"/><text class="tagtext" x="305" y="372" text-anchor="middle">系统</text>
+    <text class="ntitle sys" x="340" y="362">系统解析并预填</text>
+    <text class="nsub sys" x="340" y="383">代码 → 名称自动补全；入选价 / 时点预填；价格保留两位小数</text></g>
+
+  <!-- N4 用户 标签 -->
+  <g><rect class="body user" x="270" y="408" width="740" height="50" rx="10"/><rect class="bar user" x="270" y="408" width="6" height="50" rx="3"/>
+    <rect class="tag user" x="288" y="423" width="34" height="20" rx="5"/><text class="tagtext" x="305" y="437" text-anchor="middle">用户</text>
+    <text class="ntitle user" x="340" y="430">点选信号标签（≥1）+ 板块（≥1）</text>
+    <text class="nsub user" x="340" y="449">快捷标签点选；一句话理由选填；可信度单选</text></g>
+
+  <!-- N5 用户 卖点 -->
+  <g><rect class="body user" x="270" y="470" width="740" height="50" rx="10"/><rect class="bar user" x="270" y="470" width="6" height="50" rx="3"/>
+    <rect class="tag user" x="288" y="485" width="34" height="20" rx="5"/><text class="tagtext" x="305" y="499" text-anchor="middle">用户</text>
+    <text class="ntitle user" x="340" y="492">设定计划卖点（具体价位）</text>
+    <text class="nsub user" x="340" y="511">写不出卖点同样不许保存 —— 根治「理由待补充 / 卖点未设」</text></g>
+
+  <!-- 决策 D1 -->
+  <polygon class="diamond" points="640,545 750,590 640,635 530,590"/>
+  <text class="dec" x="640" y="583" text-anchor="middle">理由标签与卖点</text>
+  <text class="dec" x="640" y="603" text-anchor="middle">都已填？</text>
+
+  <!-- 否：阻断 -->
+  <g><rect class="body block" x="270" y="652" width="300" height="46" rx="10"/><rect class="bar block" x="270" y="652" width="6" height="46" rx="3"/>
+    <rect class="tag block" x="288" y="665" width="34" height="20" rx="5"/><text class="tagtext" x="305" y="679" text-anchor="middle">阻断</text>
+    <text class="ntitle block" x="340" y="673">禁止保存 · 返回补填</text>
+    <text class="nsub block" x="340" y="690">不可进入下一步</text></g>
+
+  <!-- 是：保存 -->
+  <g><rect class="body sys" x="620" y="652" width="390" height="46" rx="10"/><rect class="bar sys" x="620" y="652" width="6" height="46" rx="3"/>
+    <rect class="tag sys" x="638" y="665" width="34" height="20" rx="5"/><text class="tagtext" x="655" y="679" text-anchor="middle">系统</text>
+    <text class="ntitle sys" x="690" y="673">保存入选记录（本地持久化）</text>
+    <text class="nsub sys" x="690" y="690">截图 Blob 存 IndexedDB</text></g>
+
+  <!-- P1 内部连线 -->
+  <path class="flow" d="M640,266 L640,278"/>
+  <path class="flow" d="M640,328 L640,340"/>
+  <path class="flow" d="M640,396 L640,408"/>
+  <path class="flow" d="M640,458 L640,470"/>
+  <path class="flow" d="M640,520 L640,545"/>
+  <path class="flow" d="M530,590 L420,590 L420,652"/>
+  <text class="branch" x="455" y="582">否</text>
+  <path class="flow" d="M640,635 L640,652"/>
+  <text class="branch" x="652" y="647">是</text>
+  <path class="flowdash" d="M270,675 L232,675 L232,433 L270,433"/>
+  <text class="looptext" x="150" y="560">补填后重试</text>
+
+  <!-- ========== P2 收盘导入行情 ========== -->
+  <rect class="bandalt" x="180" y="775" width="1070" height="180" rx="10"/>
+  <circle class="circ" cx="64" cy="815" r="18"/><text class="num" x="64" y="820" text-anchor="middle">2</text>
+  <text class="phasename" x="92" y="810">收盘导入</text>
+  <text class="phasetime" x="92" y="826">15:00 后</text>
+
+  <g><rect class="body user" x="270" y="795" width="740" height="50" rx="10"/><rect class="bar user" x="270" y="795" width="6" height="50" rx="3"/>
+    <rect class="tag user" x="288" y="810" width="34" height="20" rx="5"/><text class="tagtext" x="305" y="824" text-anchor="middle">用户</text>
+    <text class="ntitle user" x="340" y="817">导入当日收盘数据</text>
+    <text class="nsub user" x="340" y="836">粘贴 / CSV / westock-mcp 取数；手动粘贴与 CSV 为正式兜底入口</text></g>
+
+  <g><rect class="body sys" x="270" y="865" width="740" height="56" rx="10"/><rect class="bar sys" x="270" y="865" width="6" height="56" rx="3"/>
+    <rect class="tag sys" x="288" y="883" width="34" height="20" rx="5"/><text class="tagtext" x="305" y="897" text-anchor="middle">系统</text>
+    <text class="ntitle sys" x="340" y="887">系统拉取收盘价 / 涨跌幅 / 主力资金</text>
+    <text class="nsub sys" x="340" y="908">按 quote_date 幂等写入；数据带来源与交易日</text></g>
+
+  <path class="flow" d="M640,698 L640,795"/>
+  <path class="flow" d="M640,845 L640,865"/>
+
+  <!-- ========== P3 系统算漂移/结论 ========== -->
+  <rect class="band" x="180" y="970" width="1070" height="180" rx="10"/>
+  <circle class="circ" cx="64" cy="1010" r="18"/><text class="num" x="64" y="1015" text-anchor="middle">3</text>
+  <text class="phasename" x="92" y="1005">算漂移/结论</text>
+  <text class="phasetime" x="92" y="1021">系统自动</text>
+
+  <g><rect class="body sys" x="270" y="990" width="740" height="56" rx="10"/><rect class="bar sys" x="270" y="990" width="6" height="56" rx="3"/>
+    <rect class="tag sys" x="288" y="1008" width="34" height="20" rx="5"/><text class="tagtext" x="305" y="1022" text-anchor="middle">系统</text>
+    <text class="ntitle sys" x="340" y="1012">系统计算派生指标（生成列，唯一事实源）</text>
+    <text class="nsub sys" x="340" y="1033">漂移 = 收盘涨幅 − 入选时涨幅；收益 = (收盘 − 入选价) / 入选价</text></g>
+
+  <g><rect class="body sys" x="270" y="1060" width="740" height="56" rx="10"/><rect class="bar sys" x="270" y="1060" width="6" height="56" rx="3"/>
+    <rect class="tag sys" x="288" y="1078" width="34" height="20" rx="5"/><text class="tagtext" x="305" y="1092" text-anchor="middle">系统</text>
+    <text class="ntitle sys" x="340" y="1082">系统生成「30 秒结论」</text>
+    <text class="nsub sys" x="340" y="1103">涨跌家数 / 平均漂移 / 资金合计 —— 程序算，不手写</text></g>
+
+  <path class="flow" d="M640,921 L640,990"/>
+  <path class="flow" d="M640,1046 L640,1060"/>
+
+  <!-- ========== P4 写复盘三句 ========== -->
+  <rect class="bandalt" x="180" y="1165" width="1070" height="160" rx="10"/>
+  <circle class="circ" cx="64" cy="1205" r="18"/><text class="num" x="64" y="1210" text-anchor="middle">4</text>
+  <text class="phasename" x="92" y="1200">写复盘三句</text>
+  <text class="phasetime" x="92" y="1216">人工</text>
+
+  <g><rect class="body user" x="270" y="1185" width="740" height="62" rx="10"/><rect class="bar user" x="270" y="1185" width="6" height="62" rx="3"/>
+    <rect class="tag user" x="288" y="1206" width="34" height="20" rx="5"/><text class="tagtext" x="305" y="1220" text-anchor="middle">用户</text>
+    <text class="ntitle user" x="340" y="1207">写复盘三句：做对 / 做错 / 下次规则</text>
+    <text class="nsub user" x="340" y="1228">人写，系统不生成；先事实后判断，分段记录</text></g>
+
+  <g><rect class="body sys" x="270" y="1261" width="740" height="46" rx="10"/><rect class="bar sys" x="270" y="1261" width="6" height="46" rx="3"/>
+    <rect class="tag sys" x="288" y="1274" width="34" height="20" rx="5"/><text class="tagtext" x="305" y="1288" text-anchor="middle">系统</text>
+    <text class="ntitle sys" x="340" y="1282">系统归档 daily_review（记录时点）</text>
+    <text class="nsub sys" x="340" y="1299">收盘后补录自动标 retroactive，统计默认排除</text></g>
+
+  <path class="flow" d="M640,1116 L640,1185"/>
+  <path class="flow" d="M640,1247 L640,1261"/>
+
+  <!-- ========== P5 每日 T+N 回填 ========== -->
+  <rect class="band" x="180" y="1340" width="1070" height="355" rx="10"/>
+  <circle class="circ" cx="64" cy="1380" r="18"/><text class="num" x="64" y="1385" text-anchor="middle">5</text>
+  <text class="phasename" x="92" y="1375">T+N 回填</text>
+  <text class="phasetime" x="92" y="1391">按到期日</text>
+
+  <g><rect class="body sys" x="270" y="1360" width="740" height="56" rx="10"/><rect class="bar sys" x="270" y="1360" width="6" height="56" rx="3"/>
+    <rect class="tag sys" x="288" y="1378" width="34" height="20" rx="5"/><text class="tagtext" x="305" y="1392" text-anchor="middle">系统</text>
+    <text class="ntitle sys" x="340" y="1382">按交易日历算到期（第 N 个交易日）</text>
+    <text class="nsub sys" x="340" y="1403">查 quote_date = 今日 且收益为空 → 今日待回填 X 只（橙角标）</text></g>
+
+  <polygon class="diamond" points="640,1435 750,1480 640,1525 530,1480"/>
+  <text class="dec" x="640" y="1473" text-anchor="middle">已到 T+N</text>
+  <text class="dec" x="640" y="1493" text-anchor="middle">到期日？</text>
+
+  <g><rect class="body neutral" x="270" y="1556" width="300" height="56" rx="10"/><rect class="bar neutral" x="270" y="1556" width="6" height="56" rx="3"/>
+    <rect class="tag neutral" x="288" y="1574" width="34" height="20" rx="5"/><text class="tagtext" x="305" y="1588" text-anchor="middle">留空</text>
+    <text class="ntitle neutral" x="340" y="1578">未到期：留空</text>
+    <text class="nsub neutral" x="340" y="1599">不预估、不编造</text></g>
+
+  <g><rect class="body user" x="620" y="1556" width="390" height="56" rx="10"/><rect class="bar user" x="620" y="1556" width="6" height="56" rx="3"/>
+    <rect class="tag user" x="638" y="1574" width="34" height="20" rx="5"/><text class="tagtext" x="655" y="1588" text-anchor="middle">用户</text>
+    <text class="ntitle user" x="690" y="1578">一键取数回填 T+1/3/5</text>
+    <text class="nsub user" x="690" y="1599">按到期日逐只回填</text></g>
+
+  <g><rect class="body sys" x="270" y="1630" width="740" height="52" rx="10"/><rect class="bar sys" x="270" y="1630" width="6" height="52" rx="3"/>
+    <rect class="tag sys" x="288" y="1646" width="34" height="20" rx="5"/><text class="tagtext" x="305" y="1660" text-anchor="middle">系统</text>
+    <text class="ntitle sys" x="340" y="1652">系统自动算收益</text>
+    <text class="nsub sys" x="340" y="1671">取不到标「待补充」，绝不编造；三色状态徽章</text></g>
+
+  <path class="flow" d="M640,1307 L640,1360"/>
+  <path class="flow" d="M640,1416 L640,1435"/>
+  <path class="flow" d="M530,1480 L420,1480 L420,1556"/>
+  <text class="branch" x="455" y="1472">否</text>
+  <path class="flow" d="M640,1525 L640,1556"/>
+  <text class="branch" x="652" y="1542">是</text>
+  <path class="flow" d="M815,1612 L815,1620 L640,1620 L640,1630"/>
+
+  <!-- ========== P6 周末分组胜率汇总 ========== -->
+  <rect class="bandalt" x="180" y="1705" width="1070" height="165" rx="10"/>
+  <circle class="circ" cx="64" cy="1745" r="18"/><text class="num" x="64" y="1750" text-anchor="middle">6</text>
+  <text class="phasename" x="92" y="1740">周末汇总</text>
+  <text class="phasetime" x="92" y="1756">每周一次</text>
+
+  <g><rect class="body sys" x="270" y="1720" width="740" height="62" rx="10"/><rect class="bar sys" x="270" y="1720" width="6" height="62" rx="3"/>
+    <rect class="tag sys" x="288" y="1741" width="34" height="20" rx="5"/><text class="tagtext" x="305" y="1755" text-anchor="middle">系统</text>
+    <text class="ntitle sys" x="340" y="1742">周末自动分组胜率汇总</text>
+    <text class="nsub sys" x="340" y="1763">净流入组 vs 净流出组的 T+3/T+5 表现；各标签胜率（同时披露样本数 n）</text></g>
+
+  <g><rect class="body sys" x="270" y="1800" width="740" height="52" rx="10"/><rect class="bar sys" x="270" y="1800" width="6" height="52" rx="3"/>
+    <rect class="tag sys" x="288" y="1816" width="34" height="20" rx="5"/><text class="tagtext" x="305" y="1830" text-anchor="middle">系统</text>
+    <text class="ntitle sys" x="340" y="1822">月历热力图 / T+N 矩阵（看延续性）</text>
+    <text class="nsub sys" x="340" y="1841">空值不计入并注明样本量；样本过小组不下结论</text></g>
+
+  <path class="flow" d="M640,1682 L640,1720"/>
+  <path class="flow" d="M640,1782 L640,1800"/>
+
+  <!-- ========== P7 下周改进规则 ========== -->
+  <rect class="band" x="180" y="1885" width="1070" height="100" rx="10"/>
+  <circle class="circ" cx="64" cy="1931" r="18"/><text class="num" x="64" y="1936" text-anchor="middle">7</text>
+  <text class="phasename" x="92" y="1926">改进规则</text>
+  <text class="phasetime" x="92" y="1942">反哺下一轮</text>
+
+  <g><rect class="body user" x="270" y="1900" width="740" height="62" rx="10"/><rect class="bar user" x="270" y="1900" width="6" height="62" rx="3"/>
+    <rect class="tag user" x="288" y="1921" width="34" height="20" rx="5"/><text class="tagtext" x="305" y="1935" text-anchor="middle">用户</text>
+    <text class="ntitle user" x="340" y="1922">读统计，沉淀下周改进规则</text>
+    <text class="nsub user" x="340" y="1943">哪类信号真正有效 → 调整明早的选股标签与卖点纪律</text></g>
+
+  <path class="flow" d="M640,1852 L640,1900"/>
+
+  <!-- 闭环回流 P7 → P1 -->
+  <path class="flowdash" d="M1010,1931 L1220,1931 L1220,240 L1010,240"/>
+  <text class="looptext" x="1045" y="226">闭环 · 下周规则反哺早盘选股</text>
+
+  <!-- 尾注 -->
+  <text class="foot" x="180" y="2015">口径红线：派生值全部由程序生成，不手写；截图只留痕不打字；取不到行情标「待补充」，绝不编造。</text>
+  <text class="foot" x="180" y="2035">阶段A 本地存储（localStorage + IndexedDB）；阶段B 可平移至云端 adapter，界面与流程不变。深色友好 · 中文 · 字号 ≥ 11px。</text>
+</svg>
