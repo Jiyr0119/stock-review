@@ -22,5 +22,5 @@
     "local-first",
     "es-modules"
   ],
-  "license": "UNLICENSED"
+  "license": "MIT"
 }
